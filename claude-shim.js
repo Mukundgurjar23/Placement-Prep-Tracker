@@ -28,6 +28,33 @@
     throw new Error('Bad JSON');
   };
   sample.limits = async () => ({ webSearch: true });
+  async function callOpenAI(messages) {
+    const r = await fetch('/api/openai', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ messages })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const e = new Error(d.error || 'ChatGPT API error');
+      e.code = r.status === 429 ? 'rate_limited' : 'error';
+      throw e;
+    }
+    return d.text || '';
+  }
+  const openai = async (p, o) => {
+    const text = await callOpenAI(norm(p));
+    if (o && o.onText) { try { o.onText({ text }); } catch (e) {} }
+    return { text };
+  };
+  openai.json = async (p) => {
+    const t = (await callOpenAI(norm(p))).replace(/```json|```/g, '').trim();
+    try { return JSON.parse(t); } catch (e) {}
+    const a = t.indexOf('['), b = t.lastIndexOf(']');
+    if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
+    throw new Error('Bad JSON');
+  };
+  openai.limits = async () => ({ webSearch: false });
   const downloads = {
     save: async ({ filename, data }) => {
       const blob = data instanceof Blob ? data : new Blob([data]);
@@ -39,7 +66,7 @@
     }
   };
   // Shared Community bank and Students database require a separate database connection.
-  window.claude = { use: async n => (n === 'sample' ? sample : n === 'downloads' ? downloads : null) };
+  window.claude = { use: async n => (n === 'sample' ? sample : n === 'openai' ? openai : n === 'downloads' ? downloads : null) };
   document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('aptitudeChapterPracticeLink')) return;
     const link = document.createElement('a');
