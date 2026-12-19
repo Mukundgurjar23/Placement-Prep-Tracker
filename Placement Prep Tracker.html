@@ -802,7 +802,7 @@ if(bt==='int')bb.appendChild(oneByOne('Interview questions',BK.int,'int'));
 if(bt==='dl')bb.appendChild(guide());
 if(bt==='tool')candidateToolkit(bb);
 if(bt==='erp')bb.appendChild(erpAttempt(BK.erp));
-$('#more').onclick=async()=>{const o=$('#bo');o.hidden=false;o.textContent='Generating…';const s=await getSM();if(!s){o.textContent='The AI coach could not connect in this view.';return}
+$('#more').onclick=async()=>{const o=$('#bo');o.hidden=false;o.textContent='Generating…';const s=await getSM();if(!s){o.textContent='The AI service is unavailable in this view.';return}
 try{const r=await s('Create 5 NEW '+BT.find(x=>x[0]===bt)[1]+' practice items'+(bt==='apt'?' for the chapter '+bch:'')+' for an Indian college fresher preparing for campus placements. For aptitude and GK write MCQs with options A-D, then the answer and a one-line explanation. For other types write short numbered prompts. Plain text, no markdown.',{cache:false,onText:({text})=>{o.textContent=text}});o.textContent=r.text}catch(e){o.textContent='Could not generate right now.'}}}
 
 /* Timer */
