@@ -1,9 +1,10 @@
 // Vercel serverless function: /api/openai
+// Streams ChatGPT output to the tracker as it is generated.
 // Configure OPENAI_API_KEY in Vercel Project Settings > Environment Variables.
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const key = process.env.OPENAI_API_KEY;
-  if (!key) return res.status(500).json({ error: 'OPENAI_API_KEY is not set on the server. Add it in Vercel Environment Variables.' });
+  if (!key) return res.status(500).json({ error: 'OPENAI_API_KEY is not set in Vercel Environment Variables.' });
   try {
     const { messages } = req.body || {};
     if (!Array.isArray(messages) || !messages.length || JSON.stringify(messages).length > 30000) {
@@ -13,7 +14,7 @@ module.exports = async (req, res) => {
       role: ['assistant', 'system', 'developer'].includes(m.role) ? (m.role === 'system' ? 'developer' : m.role) : 'user',
       content: String(m.content).slice(0, 12000)
     }));
-    const response = await fetch('https://api.openai.com/v1/responses', {
+    const upstream = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -23,22 +24,56 @@ module.exports = async (req, res) => {
         model: process.env.OPENAI_MODEL || 'gpt-6.3-astra',
         input,
         max_output_tokens: 1500,
-        store: false
+        store: false,
+        stream: true
       })
     });
-    const data = await response.json();
-    if (!response.ok) {
+    if (!upstream.ok) {
+      const data = await upstream.json().catch(() => ({}));
       const message = data.error && data.error.message;
-      return res.status(response.status).json({ error: message || 'OpenAI API error' });
+      return res.status(upstream.status).json({ error: message || 'OpenAI API error (' + upstream.status + ')' });
     }
-    const text = (data.output || [])
-      .filter(item => item.type === 'message')
-      .flatMap(item => item.content || [])
-      .filter(part => part.type === 'output_text')
-      .map(part => part.text)
-      .join('\n');
-    return res.status(200).json({ text });
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    if (res.flushHeaders) res.flushHeaders();
+    const reader = upstream.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let completed = false;
+    const send = (event, data) => res.write('event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n');
+    try {
+      while (true) {
+        const part = await reader.read();
+        if (part.done) break;
+        buffer += decoder.decode(part.value, { stream: true });
+        const frames = buffer.split('\n\n');
+        buffer = frames.pop() || '';
+        for (const frame of frames) {
+          const line = frame.split('\n').find(x => x.startsWith('data:'));
+          if (!line) continue;
+          const raw = line.slice(5).trim();
+          if (!raw || raw === '[DONE]') continue;
+          let event;
+          try { event = JSON.parse(raw); } catch (e) { continue; }
+          if (event.type === 'response.output_text.delta') send('delta', { text: event.delta || '' });
+          else if (event.type === 'response.completed') { completed = true; send('done', {}); }
+          else if (event.type === 'response.failed' || event.type === 'error') {
+            const message = event.error && event.error.message || event.message || 'OpenAI response failed';
+            send('error', { error: message });
+          }
+        }
+      }
+      if (!completed) send('error', { error: 'The response stream ended before completion. Please try again.' });
+    } finally {
+      res.end();
+      try { reader.releaseLock(); } catch (e) {}
+    }
   } catch (e) {
-    return res.status(500).json({ error: 'OpenAI service error' });
+    if (!res.headersSent) return res.status(500).json({ error: e && e.message || 'OpenAI service error' });
+    try { res.write('event: error\ndata: ' + JSON.stringify({ error: e && e.message || 'OpenAI stream interrupted' }) + '\n\n'); } catch (x) {}
+    return res.end();
   }
 };
