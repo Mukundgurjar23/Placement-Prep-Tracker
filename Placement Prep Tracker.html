@@ -630,7 +630,7 @@ function candidateToolkit(host){
 function addGD(){let n=0;const have=new Set(D.gd.map(e=>e.topic));BK.gd.forEach(([t,c])=>{if(!have.has(t)){D.gd.push({topic:t,cat:c,status:'Not started',prio:'Medium',ts:today});n++}});save();return n}
 function addInt(){let n=0;const have=new Set(D.int.map(e=>e.q));BK.int.forEach(([q,c])=>{if(!have.has(q)){D.int.push({q,cat:c,status:'Not started',prio:'Medium',ts:today});n++}});save();return n}
 
-let bt='apt',bch='01',aptSourceMode=true;
+let bt='apt',bch='01',aptSourceMode=false;
 async function getSM(){const provider=localStorage.getItem('placement-ai-provider')||'claude';try{return await claude.use(provider==='openai'?'openai':'sample')}catch(e){return null}}
 function mcq(items,logSection){const w=document.createElement('div');const PG=30;let shown=0;const more=document.createElement('button');more.className='s';const draw=()=>{const end=Math.min(items.length,shown+PG);for(let n=shown;n<end;n++)w.insertBefore(card(items[n],n),more);shown=end;more.hidden=shown>=items.length;more.textContent='Show '+Math.min(PG,items.length-shown)+' more ('+shown+' of '+items.length+' shown)'};more.onclick=draw;w.appendChild(more);const card=(it,n)=>{const c=document.createElement('div');c.className='card';c.style.marginBottom='10px';const h=document.createElement('b');h.style.whiteSpace='pre-wrap';h.textContent=(n+1)+'. '+it.q;c.appendChild(h);if(it.img!==undefined){const im=document.createElement('img');im.src='data:image/jpeg;base64,'+ACEIMG[it.img];im.style.cssText='display:block;max-width:100%;margin:8px 0;border-radius:8px';im.alt='Data for this question';c.insertBefore(im,h);}const ex=document.createElement('div');ex.className='ex';it.o.forEach((o,k)=>{const b=document.createElement('button');b.className='op';b.textContent=String.fromCharCode(65+k)+'. '+o;b.onclick=()=>{c.querySelectorAll('.op').forEach((x,j)=>{x.disabled=true;if(j===it.a)x.classList.add('ok');else if(x===b)x.classList.add('no')});ex.textContent=(k===it.a?'✔ Correct. ':'✘ Answer: '+String.fromCharCode(65+it.a)+'. ')+it.e;if(logSection){D[logSection].push({topic:'GK practice',event:it.q,edate:today,pts:'Your answer: '+it.o[k]+'. Correct answer: '+it.o[it.a]+'. '+it.e,quiz:k===it.a?100:0,rev:'Not revised',status:'Completed',prio:'Medium',ts:today});save()}};c.appendChild(b)});c.appendChild(ex);return c};draw();return w}
 function erpAttempt(items){
@@ -770,7 +770,7 @@ m.innerHTML='<div class="sub" id="bt"></div><div id="ch" class="sub"></div><div 
 const $=q=>m.querySelector(q),bb=$('#bb');
 BT.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.className=bt===k?'on':'';b.onclick=()=>{bt=k;bank(m)};$('#bt').appendChild(b)});
 if(bt==='apt'){
- const mode=document.createElement('button');mode.textContent=aptSourceMode?'📘 Ace Quant chapters':'⚡ Quick practice';mode.className='on';mode.onclick=()=>{aptSourceMode=!aptSourceMode;bank(m)};$('#ch').appendChild(mode);
+
  if(aptSourceMode){
   ACE_CHAPTERS.forEach(ch=>{const b=document.createElement('button');b.textContent='Ch '+ch.id+' · '+ch.name;b.className=bch===ch.id?'on':'';b.onclick=()=>{bch=ch.id;bank(m)};$('#ch').appendChild(b)});
   const ch=ACE_CHAPTERS.find(x=>x.id===bch)||ACE_CHAPTERS[0];
