@@ -93,6 +93,21 @@ th{background:var(--bg);font-weight:700}th,td{padding:12px 13px}
 @media(max-width:360px){.grid{grid-template-columns:1fr}.app-header h1{font-size:19px}.app-header p{font-size:11px}.brand-mark{width:35px;height:35px;flex-basis:35px}.tools>*{width:100%!important}.tools button{width:auto!important;flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(max-width:520px){.fg{grid-template-columns:1fr}}
+
+/* Left navigation sidebar */
+@media(min-width:801px){
+ body{padding-left:248px}
+ #nav{position:fixed;inset:0 auto 0 0;width:248px;max-width:none;height:100vh;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:104px 14px 20px;background:var(--sf);border-right:1px solid var(--bd);border-bottom:0;box-shadow:4px 0 22px rgba(25,35,60,.04);z-index:30}
+ #nav:before{content:"PLACEMENT WORKSPACE";position:fixed;top:32px;left:22px;width:204px;padding:0 0 16px;border-bottom:1px solid var(--bd);font-size:11px;letter-spacing:1.2px;font-weight:800;color:var(--mu)}
+ #nav button{width:100%;flex:0 0 auto;text-align:left;justify-content:flex-start;border:1px solid transparent;border-radius:11px;padding:11px 13px;background:transparent;color:var(--tx);font-size:13px}
+ #nav button.on{background:var(--ac2);color:var(--ac);border-color:color-mix(in srgb,var(--ac) 18%,var(--bd));box-shadow:none}
+ .app-header{max-width:none;margin:0;padding:22px 28px 14px}
+ main{max-width:none;margin:0;padding:22px 28px 110px}
+}
+@media(max-width:800px){
+ #nav{position:sticky;top:0;display:flex;flex-direction:row;max-width:none;height:auto;padding:9px 14px;background:var(--bg);border-bottom:1px solid var(--bd);overflow-x:auto}
+ #nav button{width:auto;flex:0 0 auto;text-align:center}
+}
 </style>
 </head>
 <body>
