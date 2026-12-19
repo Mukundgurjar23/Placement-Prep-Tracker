@@ -98,7 +98,7 @@
     link.id = 'aptitudeChapterPracticeLink';
     link.href = '/aptitude-practice.html';
     link.textContent = '📘 Aptitude: 50 Questions / Chapter';
-    link.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:99999;background:#155eef;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font:600 14px system-ui;box-shadow:0 4px 18px #0003';
+    link.style.cssText = 'position:fixed;left:18px;right:auto;bottom:18px;z-index:9;background:#155eef;color:#fff;padding:10px 13px;border-radius:12px;text-decoration:none;font:600 13px system-ui;box-shadow:0 4px 18px #0003;max-width:calc(100vw - 36px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     document.body.appendChild(link);
   });
 })();
