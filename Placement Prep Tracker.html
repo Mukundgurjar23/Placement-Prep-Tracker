@@ -313,20 +313,23 @@ KPMG:[
 ]};
 function renderBig4QA(host){
  const wrap=document.createElement('div');wrap.className='card';wrap.style.marginTop='12px';
- const heading=document.createElement('h4');heading.textContent='📚 Big Four: 40 basic interview questions with sample answers';
- const note=document.createElement('div');note.className='mu';note.textContent='Choose a firm to review 10 entry-level questions and sample answers. Add any question and answer to your Personal Interview tracker to customise it.';
- const bar=document.createElement('div');bar.className='tools';bar.style.margin='10px 0';
- const panel=document.createElement('div');
+ const heading=document.createElement('h4');heading.textContent='🏢 Company interview question bank';
+ const note=document.createElement('div');note.className='mu';note.textContent='Search or select a Big Four company to view its 10 basic interview questions and sample answers. Questions stay hidden until you choose a company.';
+ const bar=document.createElement('div');bar.className='tools';bar.style.margin='10px 0';bar.style.alignItems='center';
+ const search=document.createElement('input');search.type='search';search.placeholder='Search a company…';search.setAttribute('list','big4-company-options');search.style.maxWidth='260px';
+ const list=document.createElement('datalist');list.id='big4-company-options';
  const firms=Object.keys(BIG4_QA);
- function draw(firm){panel.innerHTML='';BIG4_QA[firm].forEach((item,i)=>{
+ firms.forEach(firm=>{const opt=document.createElement('option');opt.value=firm;list.appendChild(opt)});
+ const show=cbtn('Show questions',()=>{const firm=firms.find(x=>x.toLowerCase()===search.value.trim().toLowerCase());if(!firm){panel.textContent='Please choose Deloitte, PwC, EY or KPMG from the company list.';return}draw(firm)},'p');
+ const panel=document.createElement('div');panel.className='company-question-results';
+ function draw(firm){panel.innerHTML='';const label=document.createElement('h4');label.textContent=firm+' · 10 questions and sample answers';panel.appendChild(label);BIG4_QA[firm].forEach((item,i)=>{
   const card=document.createElement('div');card.className='card';card.style.marginBottom='8px';
   const q=document.createElement('b');q.textContent=(i+1)+'. '+item[0];
   const ans=document.createElement('p');ans.style.cssText='white-space:pre-wrap;line-height:1.55;margin:8px 0';ans.textContent='Sample answer: '+item[1];
   const add=cbtn('Add Q&A to tracker',function(){const exists=D.int.some(e=>e.q===item[0]&&e.co===firm);if(!exists){D.int.push({q:item[0],ans:item[1],cat:'Company-specific',co:firm,status:'Not started',prio:'Medium',ts:today});save()}this.disabled=true;this.textContent=exists?'Already added':'Added'},'s');
   card.append(q,ans,add);panel.appendChild(card);
  });}
- firms.forEach(firm=>bar.appendChild(cbtn(firm,()=>draw(firm),'s')));
- wrap.append(heading,note,bar,panel);draw('Deloitte');host.appendChild(wrap);
+ bar.append(search,list,show);wrap.append(heading,note,bar,panel);host.appendChild(wrap);
 }
 async function coQs(co,box){if(!co){box.textContent='Enter a company name first.';return}box.textContent='Searching…';const sm=await getSM();if(!sm){box.textContent='The AI could not connect in this view.';return}
 let lim={};try{lim=await sm.limits()}catch(e){}
