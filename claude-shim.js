@@ -28,23 +28,48 @@
     throw new Error('Bad JSON');
   };
   sample.limits = async () => ({ webSearch: true });
-  async function callOpenAI(messages) {
+  async function callOpenAI(messages, onText) {
     const r = await fetch('/api/openai', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ messages })
     });
-    const d = await r.json().catch(() => ({}));
     if (!r.ok) {
+      const d = await r.json().catch(() => ({}));
       const e = new Error(d.error || 'ChatGPT API error');
       e.code = r.status === 429 ? 'rate_limited' : 'error';
       throw e;
     }
-    return d.text || '';
+    if (!r.body || !r.body.getReader) throw new Error('This browser does not support streamed responses.');
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '', answer = '', streamError = '';
+    const processFrame = frame => {
+      const lines = frame.split(/\\r?\\n/);
+      const eventName = (lines.find(x => x.startsWith('event:')) || '').slice(6).trim();
+      const dataLine = lines.find(x => x.startsWith('data:'));
+      if (!dataLine) return;
+      let data = {};
+      try { data = JSON.parse(dataLine.slice(5).trim()); } catch (e) { return; }
+      if (eventName === 'delta') {
+        answer += data.text || '';
+        if (onText) { try { onText({ text: answer }); } catch (e) {} }
+      } else if (eventName === 'error') streamError = data.error || 'ChatGPT stream failed';
+    };
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      buffer += decoder.decode(part.value, { stream: true });
+      const frames = buffer.split(/\\r?\\n\\r?\\n/);
+      buffer = frames.pop() || '';
+      frames.forEach(processFrame);
+    }
+    if (buffer.trim()) processFrame(buffer);
+    if (streamError) throw new Error(streamError);
+    return answer;
   }
   const openai = async (p, o) => {
-    const text = await callOpenAI(norm(p));
-    if (o && o.onText) { try { o.onText({ text }); } catch (e) {} }
+    const text = await callOpenAI(norm(p), o && o.onText);
     return { text };
   };
   openai.json = async (p) => {
