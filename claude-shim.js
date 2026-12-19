@@ -14,9 +14,9 @@
       const data = await r.json().catch(() => ({}));
       const items = Array.isArray(data.items) ? data.items : [];
       if (!r.ok || !items.length) return { messages, searched: false };
-      const context = 'Live web search results (provider: ' + (data.provider || 'web search') + '). Use these as current evidence, distinguish facts from inference, and cite the source URLs in your answer.\\n' +
-        items.map((x, i) => (i + 1) + '. ' + x.title + '\\n' + x.snippet + '\\nSource: ' + x.link).join('\\n\\n');
-      return { messages: messages.concat([{ role: 'user', content: 'Use these live search results when answering the preceding request. Do not invent details or sources.\\n\\n' + context }]), searched: true };
+      const context = 'Live web search results (provider: ' + (data.provider || 'web search') + '). Use these as current evidence, distinguish facts from inference, and cite the source URLs in your answer.\n' +
+        items.map((x, i) => (i + 1) + '. ' + x.title + '\n' + x.snippet + '\nSource: ' + x.link).join('\n\n');
+      return { messages: messages.concat([{ role: 'user', content: 'Use these live search results when answering the preceding request. Do not invent details or sources.\n\n' + context }]), searched: true };
     } catch (e) { return { messages, searched: false }; }
   }
   async function call(messages, webSearch) {
