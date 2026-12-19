@@ -535,7 +535,7 @@ const activeSM=await getSM();if(!activeSM){a.textContent='The selected AI assist
 const sn=({dash:'Dashboard',bank:'Practice bank',comm:'Community bank',stu:'Students'})[cur]||sec(cur)?.name||'Dashboard';
 const msgs=hist.slice(-8).concat([{role:'user',content:`${SYS}\n\nTracker summary: ${ctx()}\nStudent is viewing: ${sn}. Today: ${today}. Placement/exam date: ${exam()||'not set'}.\n\nStudent says: ${t}`}]);
 try{const r=await activeSM(msgs,{cache:false,onText:({text})=>{a.textContent=text;ms.scrollTop=ms.scrollHeight}});a.textContent=r.text;hist.push({role:'user',content:t},{role:'assistant',content:r.text})}
-catch(e){a.textContent=e&&e.code==='rate_limited'?'Too many requests, try again in a moment.':'The AI coach is unavailable right now.'}}
+catch(e){const detail=e&&e.message?String(e.message):'';a.textContent=e&&e.code==='rate_limited'?'OpenAI rate/quota response: '+(detail||'Too many requests. Check API billing, project limits, and rate limits in the OpenAI Platform.'):(detail?'AI error: '+detail:'The AI coach is unavailable right now.')}}
 render();
 </script>
 </body>
