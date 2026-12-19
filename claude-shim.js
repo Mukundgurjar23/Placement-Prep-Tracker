@@ -1,7 +1,7 @@
 // Makes the tracker's AI features work outside claude.ai by calling your own /api/claude endpoint.
 (function () {
   const norm = p => (typeof p === 'string' ? [{ role: 'user', content: p }] : p);
-  const searchIntent = /\\b(latest|current|today|recent|news|hiring|recruitment|openings|vacanc|202[5-9]|this week|this month|search|look up|research|company updates|market trends|live)\\b/i;
+  const searchIntent = /\b(latest|current|today|recent|news|hiring|recruitment|openings|vacanc|202[5-9]|this week|this month|search|look up|research|company updates|market trends|live)\b/i;
   async function enrichForWeb(messages, force) {
     const last = [...messages].reverse().find(m => m && m.role === 'user');
     const query = String(last && last.content || '').replace(/<[^>]*>/g, ' ').slice(0, 260);
@@ -47,11 +47,12 @@
     throw new Error('Bad JSON');
   };
   sample.limits = async () => ({ webSearch: true });
-  async function callOpenAI(messages, onText) {
+  async function callOpenAI(messages, onText, webSearch) {
+    const enriched = await enrichForWeb(messages, webSearch);
     const r = await fetch('/api/openai', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ messages })
+      body: JSON.stringify({ messages: enriched.messages })
     });
     if (!r.ok) {
       const d = await r.json().catch(() => ({}));
@@ -88,11 +89,11 @@
     return answer;
   }
   const openai = async (p, o) => {
-    const text = await callOpenAI(norm(p), o && o.onText);
+    const text = await callOpenAI(norm(p), o && o.onText, o && o.webSearch);
     return { text };
   };
-  openai.json = async (p) => {
-    const t = (await callOpenAI(norm(p))).replace(/```json|```/g, '').trim();
+  openai.json = async (p, o) => {
+    const t = (await callOpenAI(norm(p), null, o && o.webSearch)).replace(/```json|```/g, '').trim();
     try { return JSON.parse(t); } catch (e) {}
     const a = t.indexOf('['), b = t.lastIndexOf(']');
     if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
