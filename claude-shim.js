@@ -1,25 +1,39 @@
-// Makes the tracker's AI features work outside claude.ai by calling your own /api/claude endpoint.
+// Tracker AI provider bridge with credential-free public web search.
 (function () {
-  const norm = p => (typeof p === 'string' ? [{ role: 'user', content: p }] : p);
+  const norm = p => typeof p === 'string' ? [{ role: 'user', content: p }] : p;
   const searchIntent = /\b(latest|current|today|recent|news|hiring|recruitment|openings|vacanc|202[5-9]|this week|this month|search|look up|research|company updates|market trends|live)\b/i;
+
   async function enrichForWeb(messages, force) {
     const last = [...messages].reverse().find(m => m && m.role === 'user');
-    const raw = String(last && last.content || '');\n    const studentText = raw.match(/Student says:\\s*([\\s\\S]*)$/i);\n    const query = String(studentText ? studentText[1] : raw).replace(/<[^>]*>/g, ' ').slice(0, 260);
+    const raw = String(last && last.content || '');
+    const studentText = raw.match(/Student says:\s*([\s\S]*)$/i);
+    const query = String(studentText ? studentText[1] : raw).replace(/<[^>]*>/g, ' ').slice(0, 260);
     if (!query || !(force || searchIntent.test(query))) return { messages, searched: false };
     try {
       const r = await fetch('/api/web-search', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ query })
       });
       const data = await r.json().catch(() => ({}));
       const items = Array.isArray(data.items) ? data.items : [];
       if (!r.ok || !items.length) return { messages, searched: false };
-      const context = 'Live web search results (provider: ' + (data.provider || 'web search') + '). Use these as current evidence, distinguish facts from inference, and cite the source URLs in your answer.\n' +
+      const context = 'Live web search results from ' + (data.provider || 'web search') +
+        '. Treat these as current evidence, distinguish facts from inference, and include source URLs.\n' +
         items.map((x, i) => (i + 1) + '. ' + x.title + '\n' + x.snippet + '\nSource: ' + x.link).join('\n\n');
-      return { messages: messages.concat([{ role: 'user', content: 'Use these live search results when answering the preceding request. Do not invent details or sources.\n\n' + context }]), searched: true };
-    } catch (e) { return { messages, searched: false }; }
+      return {
+        messages: messages.concat([{
+          role: 'user',
+          content: 'Use these live search results to answer the preceding request. Do not invent facts or sources.\n\n' + context
+        }]),
+        searched: true
+      };
+    } catch (e) {
+      return { messages, searched: false };
+    }
   }
-  async function call(messages, webSearch) {
+
+  async function callClaude(messages, webSearch) {
     const enriched = await enrichForWeb(messages, webSearch);
     const r = await fetch('/api/claude', {
       method: 'POST',
@@ -28,25 +42,27 @@
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
-      const e = new Error(d.error || 'AI error');
+      const e = new Error(d.error || 'Claude API error');
       e.code = r.status === 429 ? 'rate_limited' : 'error';
       throw e;
     }
     return d.text || '';
   }
+
   const sample = async (p, o) => {
-    const text = await call(norm(p), o && o.webSearch);
+    const text = await callClaude(norm(p), o && o.webSearch);
     if (o && o.onText) { try { o.onText({ text }); } catch (e) {} }
     return { text };
   };
   sample.json = async (p, o) => {
-    const t = (await call(norm(p), o && o.webSearch)).replace(/```json|```/g, '').trim();
+    const t = (await callClaude(norm(p), o && o.webSearch)).replace(/```json|```/g, '').trim();
     try { return JSON.parse(t); } catch (e) {}
     const a = t.indexOf('['), b = t.lastIndexOf(']');
     if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
-    throw new Error('Bad JSON');
+    throw new Error('Claude returned invalid JSON');
   };
   sample.limits = async () => ({ webSearch: true });
+
   async function callOpenAI(messages, onText, webSearch) {
     const enriched = await enrichForWeb(messages, webSearch);
     const r = await fetch('/api/openai', {
@@ -60,12 +76,12 @@
       e.code = r.status === 429 ? 'rate_limited' : 'error';
       throw e;
     }
-    if (!r.body || !r.body.getReader) throw new Error('This browser does not support streamed responses.');
+    if (!r.body || !r.body.getReader) throw new Error('Streaming is not supported by this browser.');
     const reader = r.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '', answer = '', streamError = '';
     const processFrame = frame => {
-      const lines = frame.split(/\\r?\\n/);
+      const lines = frame.split(/\r?\n/);
       const eventName = (lines.find(x => x.startsWith('event:')) || '').slice(6).trim();
       const dataLine = lines.find(x => x.startsWith('data:'));
       if (!dataLine) return;
@@ -74,13 +90,15 @@
       if (eventName === 'delta') {
         answer += data.text || '';
         if (onText) { try { onText({ text: answer }); } catch (e) {} }
-      } else if (eventName === 'error') streamError = data.error || 'ChatGPT stream failed';
+      } else if (eventName === 'error') {
+        streamError = data.error || 'ChatGPT stream failed';
+      }
     };
     while (true) {
       const part = await reader.read();
       if (part.done) break;
       buffer += decoder.decode(part.value, { stream: true });
-      const frames = buffer.split(/\\r?\\n\\r?\\n/);
+      const frames = buffer.split(/\r?\n\r?\n/);
       buffer = frames.pop() || '';
       frames.forEach(processFrame);
     }
@@ -88,30 +106,35 @@
     if (streamError) throw new Error(streamError);
     return answer;
   }
-  const openai = async (p, o) => {
-    const text = await callOpenAI(norm(p), o && o.onText, o && o.webSearch);
-    return { text };
-  };
+
+  const openai = async (p, o) => ({ text: await callOpenAI(norm(p), o && o.onText, o && o.webSearch) });
   openai.json = async (p, o) => {
     const t = (await callOpenAI(norm(p), null, o && o.webSearch)).replace(/```json|```/g, '').trim();
     try { return JSON.parse(t); } catch (e) {}
     const a = t.indexOf('['), b = t.lastIndexOf(']');
     if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
-    throw new Error('Bad JSON');
+    throw new Error('ChatGPT returned invalid JSON');
   };
   openai.limits = async () => ({ webSearch: true });
+
   const downloads = {
     save: async ({ filename, data }) => {
       const blob = data instanceof Blob ? data : new Blob([data]);
       const u = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = u; a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
+      a.href = u;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
       setTimeout(() => URL.revokeObjectURL(u), 1000);
     }
   };
-  // Shared Community bank and Students database require a separate database connection.
-  window.claude = { use: async n => (n === 'sample' ? sample : n === 'openai' ? openai : n === 'downloads' ? downloads : null) };
+
+  window.claude = {
+    use: async n => n === 'sample' ? sample : n === 'openai' ? openai : n === 'downloads' ? downloads : null
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('aptitudeChapterPracticeLink')) return;
     const link = document.createElement('a');
