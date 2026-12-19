@@ -117,6 +117,53 @@
   };
   openai.limits = async () => ({ webSearch: true });
 
+  const gemini = async (p, o) => {
+    const enriched = await enrichForWeb(norm(p), o && o.webSearch);
+    const r = await fetch('/api/gemini', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: enriched.messages })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(d.error || 'Gemini API error'); e.code = r.status === 429 ? 'rate_limited' : 'error'; throw e; }
+    if (o && o.onText) { try { o.onText({ text: d.text || '' }); } catch (e) {} }
+    return { text: d.text || '' };
+  };
+  gemini.json = async (p, o) => {
+    const t = (await gemini(p, o)).text.replace(/\x60\x60\x60json|\x60\x60\x60/g, '').trim();
+    try { return JSON.parse(t); } catch (e) {}
+    const a = t.indexOf('['), b = t.lastIndexOf(']');
+    if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
+    throw new Error('Gemini returned invalid JSON');
+  };
+  gemini.limits = async () => ({ webSearch: true });
+
+  const auto = async (p, o) => {
+    const providers = [['Claude', sample], ['ChatGPT', openai], ['Gemini', gemini]];
+    const errors = [];
+    for (const [name, service] of providers) {
+      try {
+        const result = await service(p, o || {});
+        if (result && result.text) {
+          if (o && o.onText) { try { o.onText({ text: result.text }); } catch (e) {} }
+          return { text: result.text, provider: name };
+        }
+        throw new Error('Empty response');
+      } catch (e) { errors.push(name + ': ' + (e && e.message || 'unavailable')); }
+    }
+    throw new Error('All AI providers are unavailable. ' + errors.join(' | '));
+  };
+  auto.json = async (p, o) => {
+    const providers = [['Claude', sample], ['ChatGPT', openai], ['Gemini', gemini]];
+    const errors = [];
+    for (const [name, service] of providers) {
+      try { return await service.json(p, o || {}); }
+      catch (e) { errors.push(name + ': ' + (e && e.message || 'unavailable')); }
+    }
+    throw new Error('All AI providers are unavailable. ' + errors.join(' | '));
+  };
+  auto.limits = async () => ({ webSearch: true });
+
   const downloads = {
     save: async ({ filename, data }) => {
       const blob = data instanceof Blob ? data : new Blob([data]);
@@ -132,7 +179,7 @@
   };
 
   window.claude = {
-    use: async n => n === 'sample' ? sample : n === 'openai' ? openai : n === 'downloads' ? downloads : null
+    use: async n => n === 'sample' ? sample : n === 'openai' ? openai : n === 'gemini' ? gemini : n === 'auto' ? auto : n === 'downloads' ? downloads : null
   };
 
   document.addEventListener('DOMContentLoaded', () => {
