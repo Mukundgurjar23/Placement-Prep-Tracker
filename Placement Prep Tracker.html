@@ -260,8 +260,74 @@ const safeLinkedin=safeHttpsUrl(d.linkedin);if(safeLinkedin){const a=document.cr
 const u=document.createElement('div');u.className='mu';u.style.marginTop='6px';u.textContent='Profile updated '+fmt(d.at);c.appendChild(u);el.appendChild(c)})}
 function coBox(m,s){const c=document.createElement('div');c.className='card';c.style.marginBottom='12px';
 c.innerHTML='<h3>🏢 Personalized questions for a target company</h3><div class="mu">Claude searches for current information about the company and writes questions specific to it. Your target companies come from your student profile.</div><div class="tools" style="margin-top:10px"><input id="cqc" list="cql" placeholder="Company, e.g. Deloitte" style="max-width:260px"><datalist id="cql"></datalist><button class="s" id="cqb">✨ Generate questions</button></div><div id="cqo"></div>';
-const T=myTargets(),dl=c.querySelector('#cql');T.forEach(t=>{const o=document.createElement('option');o.value=t;dl.appendChild(o)});if(T[0])c.querySelector('#cqc').value=T[0];
+const T=myTargets(),dl=c.querySelector('#cql');T.forEach(t=>{const o=document.createElement('option');o.value=t;dl.appendChild(o)});if(T[0])c.querySelector('#cqc').value=T[0];renderBig4QA(c);
 c.querySelector('#cqb').onclick=()=>coQs(c.querySelector('#cqc').value.trim().slice(0,80),c.querySelector('#cqo'));m.querySelector('.tools').after(c)}
+const BIG4_QA={
+Deloitte:[
+["What do you know about Deloitte?","Deloitte is a global professional services organisation. It provides services across audit and assurance, consulting, risk advisory, tax and related business services. It works with clients across industries to solve business and technology challenges."],
+["Why do you want to join Deloitte?","I am interested in Deloitte because it offers exposure to business problems across industries and encourages continuous learning. I want to build my analytical, communication and problem-solving skills while contributing to client projects."],
+["What are Deloitte's main service areas?","Its major service areas include Audit and Assurance, Consulting, Risk Advisory and Tax. The exact service and team structure can vary by country and business unit."],
+["What is consulting, and how can Deloitte help a client?","Consulting involves understanding a client's problem, analysing its causes and recommending practical improvements. Deloitte teams may support strategy, technology, operations, finance transformation and organisational change."],
+["What is the difference between audit and consulting?","Audit provides independent examination of financial information and controls to support trust and compliance. Consulting helps organisations improve performance, solve business problems or implement change."],
+["How can SAP help a Deloitte client?","SAP can connect processes such as finance, procurement, sales and inventory in one enterprise system. A consulting team may help a client plan, implement, test or improve these processes."],
+["How would you handle a client who disagrees with your recommendation?","I would first listen carefully and understand the reason for the disagreement. I would review the evidence, clarify the business objective and work with the team to adjust the recommendation where appropriate."],
+["What skills are important for a fresher at Deloitte?","Clear communication, structured problem-solving, teamwork, attention to detail, integrity and willingness to learn are important. Role-specific technical and analytical skills are also valuable."],
+["How would you protect confidential client information?","I would follow the organisation's information-security policies, use only approved systems and share information strictly with authorised people. If unsure, I would check with my manager rather than make assumptions."],
+["What would you do if you found an error in a client report just before submission?","I would promptly inform the responsible team member or manager, verify the source data and correct the error through the agreed review process. Accuracy and transparency are more important than hiding a mistake."]
+],
+PwC:[
+["What do you know about PwC?","PwC, also known as PricewaterhouseCoopers, is a global professional services network. Its firms provide services in areas such as assurance, consulting and tax, helping organisations build trust and solve important business problems."],
+["Why do you want to join PwC?","I am interested in PwC because its work combines business understanding, professional judgement and technology. I would like to learn from experienced teams and develop skills that help clients make informed decisions."],
+["What are PwC's main service areas?","PwC's services broadly include Assurance, Consulting and Tax. The range of offerings and names can differ between member firms and markets."],
+["What is assurance?","Assurance involves independently evaluating information, processes or controls to increase confidence for users. Audit of financial statements is a common example."],
+["How is risk consulting useful to a business?","Risk consulting helps an organisation identify, assess and manage risks that could affect its objectives. This may include technology, cyber, regulatory, operational and financial risks."],
+["Why is professional ethics important in an accounting firm?","Ethics supports objectivity, independence, confidentiality and public trust. Employees should be honest, disclose conflicts and follow professional standards even under pressure."],
+["How can data analytics support an audit?","Data analytics can help examine large transaction populations, identify unusual patterns and focus testing on areas that may need attention. The results still require professional judgement and validation."],
+["What would you do if a teammate asked you to ignore a small reporting error?","I would explain why accuracy matters and ask to verify and correct the issue. If the concern remained unresolved, I would raise it through the appropriate reporting channel."],
+["What makes you suitable for a client-facing role?","I prepare carefully, listen to understand the client's needs and communicate in a clear and respectful way. I am also willing to ask questions when I need clarification and follow through on commitments."],
+["How would you manage two urgent tasks from different team members?","I would clarify deadlines, business impact and expected effort with both team members. Then I would agree on priorities, communicate progress and raise any capacity conflict early."]
+],
+EY:[
+["What do you know about EY?","EY, formerly Ernst & Young, is a global professional services organisation. It works with clients through services including assurance, consulting, strategy and transactions, and tax."],
+["Why do you want to join EY?","I want to join EY to learn how professional teams solve complex business issues and support organisational change. The opportunity to develop analytical thinking, teamwork and client communication interests me."],
+["What are EY's main service areas?","EY's broad service lines include Assurance, Consulting, Strategy and Transactions, and Tax. Specific offerings may vary by country and legal entity."],
+["What does business transformation mean?","Business transformation is a planned change to how an organisation operates, uses technology or serves customers. It aims to improve outcomes such as efficiency, customer experience, control or growth."],
+["What is the purpose of internal controls?","Internal controls help an organisation manage risks, protect assets, maintain reliable records and support compliance. Examples include approval limits, reconciliations and access controls."],
+["How can an ERP system improve finance operations?","An ERP system integrates finance activities with processes such as purchasing and sales. It can improve data consistency, visibility, reporting and process control when configured and used properly."],
+["What is the difference between strategy and execution?","Strategy sets the direction and choices for achieving an objective. Execution turns those choices into actions, responsibilities, timelines and measurable results."],
+["How would you explain a complex analysis to a non-technical client?","I would begin with the business question, highlight the two or three most important findings and use simple language or a visual. I would explain the impact and recommended next step, then invite questions."],
+["What would you do if you did not know the answer to a client's question?","I would be honest that I need to verify the information. I would note the question, consult a reliable source or subject expert and follow up within the agreed time."],
+["How do you respond to feedback on your work?","I listen without becoming defensive, clarify what needs improvement and apply the feedback to the next version. I also check whether the changes meet the expected standard."]
+],
+KPMG:[
+["What do you know about KPMG?","KPMG is a global organisation of independent professional services firms. Its member firms provide services in areas including audit, tax and advisory to clients across different industries."],
+["Why do you want to join KPMG?","I am interested in KPMG because it offers the opportunity to work on business, financial and risk-related challenges. I want to strengthen my professional skills and learn how teams deliver reliable work for clients."],
+["What are KPMG's main service areas?","KPMG's main service areas are Audit, Tax and Advisory. The precise services and structure vary across its member firms and countries."],
+["What is the role of an auditor?","An auditor gathers and evaluates evidence to form an independent opinion under applicable standards. The work includes understanding risks, testing relevant information and documenting conclusions."],
+["What is the difference between financial risk and operational risk?","Financial risk relates to possible losses from areas such as credit, liquidity or market movements. Operational risk arises from failures in people, processes, systems or external events."],
+["Why is data quality important in business reporting?","Poor data can lead to incorrect analysis, unreliable reports and weak decisions. Data should be accurate, complete, consistent and timely, with checks to identify errors."],
+["How can a company improve its compliance process?","It can map applicable requirements, assign clear ownership, maintain documented procedures, train employees and monitor controls. Issues should be reported and corrected promptly."],
+["What would you do if you noticed unusual transactions during an assignment?","I would document what I observed, check the relevant supporting information and raise it with the appropriate senior team member. I would not jump to conclusions or alter evidence."],
+["How do you ensure accuracy when working with Excel data?","I check source data, use consistent formats, validate formulas and reconcile totals to reliable records. I also review unusual results and keep a clear record of assumptions."],
+["How would you contribute as a fresher to a KPMG project team?","I would complete assigned research and analysis carefully, maintain organised documentation and communicate progress early. I would ask focused questions, accept feedback and support the team wherever needed."]
+]};
+function renderBig4QA(host){
+ const wrap=document.createElement('div');wrap.className='card';wrap.style.marginTop='12px';
+ const heading=document.createElement('h4');heading.textContent='📚 Big Four: 40 basic interview questions with sample answers';
+ const note=document.createElement('div');note.className='mu';note.textContent='Choose a firm to review 10 entry-level questions and sample answers. Add any question and answer to your Personal Interview tracker to customise it.';
+ const bar=document.createElement('div');bar.className='tools';bar.style.margin='10px 0';
+ const panel=document.createElement('div');
+ const firms=Object.keys(BIG4_QA);
+ function draw(firm){panel.innerHTML='';BIG4_QA[firm].forEach((item,i)=>{
+  const card=document.createElement('div');card.className='card';card.style.marginBottom='8px';
+  const q=document.createElement('b');q.textContent=(i+1)+'. '+item[0];
+  const ans=document.createElement('p');ans.style.cssText='white-space:pre-wrap;line-height:1.55;margin:8px 0';ans.textContent='Sample answer: '+item[1];
+  const add=cbtn('Add Q&A to tracker',function(){const exists=D.int.some(e=>e.q===item[0]&&e.co===firm);if(!exists){D.int.push({q:item[0],ans:item[1],cat:'Company-specific',co:firm,status:'Not started',prio:'Medium',ts:today});save()}this.disabled=true;this.textContent=exists?'Already added':'Added'},'s');
+  card.append(q,ans,add);panel.appendChild(card);
+ });}
+ firms.forEach(firm=>bar.appendChild(cbtn(firm,()=>draw(firm),'s')));
+ wrap.append(heading,note,bar,panel);draw('Deloitte');host.appendChild(wrap);
+}
 async function coQs(co,box){if(!co){box.textContent='Enter a company name first.';return}box.textContent='Searching…';const sm=await getSM();if(!sm){box.textContent='The AI could not connect in this view.';return}
 let lim={};try{lim=await sm.limits()}catch(e){}
 try{const r=await sm.json('Today is '+today+'. A student is preparing for campus placement interviews at the company named between <<< and >>>: <<<'+co+'>>>. Use current information about this company (business lines, recent news, values, hiring process, fresher roles). Return ONLY a JSON array of 8 objects with keys "q" (an interview question specific to this company) and "cat" (one of Company-specific, Technical, Case-based, HR). Questions must be specific to the company, not generic.',{webSearch:!!lim.webSearch,cache:false});
