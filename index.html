@@ -9,9 +9,9 @@
     const response = await fetch('/Placement%20Prep%20Tracker.html', { cache: 'no-store' });
     if (!response.ok) throw new Error('Could not load tracker');
     let html = await response.text();
-    const marker = '<script>\nconst R=';
+    const marker = '<scr' + 'ipt>\nconst R=';
     if (!html.includes(marker)) throw new Error('Tracker script marker not found');
-    html = html.replace(marker, '<script src="/claude-shim.js"><\\/script>\n<script>\nconst R=');
+    html = html.replace(marker, '<scr' + 'ipt src="/claude-shim.js"></scr' + 'ipt>\n<scr' + 'ipt>\nconst R=');
     document.open();
     document.write(html);
     document.close();
