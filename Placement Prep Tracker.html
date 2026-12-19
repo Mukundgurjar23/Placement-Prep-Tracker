@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Placement Prep Tracker</title>
-<meta name="claude:search" content="A personal placement preparation tracker with six sections: aptitude, Versant, group discussion, general awareness, personal interview and ERP. Log practice, see progress and due revisions on a dashboard, and ask a built-in AI coach for feedback and study plans. Similar to a study planner or interview prep log.">
+<meta name="description" content="A personal placement preparation tracker with aptitude, Versant, group discussion, general awareness, personal interview and ERP practice tracking.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f6fc;--sf:#ffffff;--tx:#182238;--mu:#68758e;--bd:#e2e8f2;--ac:#635bdb;--ac2:#efedff;--wn:#b4533c;--shadow:0 8px 26px rgba(35,48,80,.07);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -30,17 +30,10 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 th{color:var(--mu);font-weight:500}tr.r{cursor:pointer}tr.r:hover{background:var(--ac2)}
 .tag{padding:2px 8px;border-radius:10px;background:var(--ac2);font-size:12px}.od{color:var(--wn)}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:20}
-.ov[hidden],.chat[hidden]{display:none!important}
+.ov[hidden]{display:none!important}
 .md{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:18px;width:100%;max-width:640px}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fg .w{grid-column:1/-1}
 label{font-size:12px;color:var(--mu);display:block;margin-bottom:2px}
-.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:10;border-radius:26px;padding:12px 18px}
-.chat{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100vw - 24px));height:min(520px,70vh);background:var(--sf);border:1px solid var(--bd);border-radius:14px;display:flex;flex-direction:column;z-index:15;box-shadow:0 8px 30px rgba(0,0,0,.2)}
-.chat .hd{padding:10px 14px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;font-weight:600}
-.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.m{padding:8px 11px;border-radius:10px;max-width:90%;white-space:pre-wrap;font-size:14px}.m.u{align-self:flex-end;background:var(--ac);color:var(--bg)}.m.a{background:var(--ac2)}
-.chat .in{display:flex;gap:6px;padding:10px;border-top:1px solid var(--bd)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}.chips button{font-size:12px;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:12px;padding:3px 9px;cursor:pointer}
 .note{font-size:12px;color:var(--mu);margin-top:8px}
 .op{display:block;width:100%;text-align:left;margin:4px 0;padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--tx);font:inherit;font-size:14px;cursor:pointer}.op.ok{border-color:var(--ac);background:var(--ac2)}.op.no{border-color:var(--wn);color:var(--wn)}.ex{font-size:13px;color:var(--mu);margin-top:4px}
 .sub{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.sub button{border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:6px 11px;border-radius:16px;cursor:pointer;font:inherit;font-size:13px}.sub button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
@@ -83,10 +76,6 @@ th{background:var(--bg);font-weight:700}th,td{padding:12px 13px}
 .md{border-radius:18px;box-shadow:0 22px 70px rgba(0,0,0,.22);padding:22px}
 .md h3{font-size:18px}
 .ov{align-items:center;padding:24px;background:rgba(8,14,28,.58);backdrop-filter:blur(5px)}
-.fab{right:max(22px,calc((100vw - 1120px)/2));bottom:calc(22px + env(safe-area-inset-bottom,0px));min-height:52px;padding:13px 19px;border-radius:17px;box-shadow:0 9px 25px color-mix(in srgb,var(--ac) 28%,transparent)}
-.chat{right:max(16px,calc((100vw - 1120px)/2));bottom:calc(16px + env(safe-area-inset-bottom,0px));border-radius:18px;overflow:hidden}
-.chat .hd{min-height:52px;background:var(--bg)}
-.m{border-radius:13px;padding:10px 12px}
 .op{min-height:44px;border-radius:11px;padding:10px 12px}
 .note{line-height:1.55}
 @media(hover:hover){.card:hover{border-color:color-mix(in srgb,var(--ac) 30%,var(--bd))}.grid>.card:hover{transform:translateY(-2px)}button.p:hover{filter:brightness(1.06)}button.s:hover,nav button:hover{border-color:var(--ac)}}
@@ -98,8 +87,6 @@ th{background:var(--bg);font-weight:700}th,td{padding:12px 13px}
  .fg{grid-template-columns:1fr;gap:9px}.fg .w{grid-column:auto}
  .ov{align-items:flex-end;padding:0;overscroll-behavior:contain}.md{width:100%;max-width:none;max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));border-bottom:0}
  .md .tools{position:sticky;bottom:-20px;background:var(--sf);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:2;flex-wrap:wrap}
- .fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));min-height:48px;padding:11px 15px}
- .chat{inset:auto 8px calc(8px + env(safe-area-inset-bottom,0px));width:auto;height:min(78dvh,650px);max-height:calc(100dvh - 24px);border-radius:18px}
  .tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}table{min-width:680px}th,td{padding:10px 11px}
  .op{white-space:normal;text-align:left}.sub{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;scrollbar-width:thin}.sub button{flex:0 0 auto}
 }
@@ -112,8 +99,7 @@ th{background:var(--bg);font-weight:700}th,td{padding:12px 13px}
 <header class="app-header"><div class="brand"><div class="brand-mark" aria-hidden="true">P</div><div><h1>Placement Prep Tracker</h1><p>Aptitude · Versant · GD · General awareness · Interview · ERP</p></div></div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><span id="themeIcon" aria-hidden="true">☾</span><span id="themeLabel">Dark mode</span></button></header>
 <nav id="nav"></nav>
 <main id="main"></main>
-<button class="p fab" id="fab">✨ AI coach</button>
-<div id="chat" class="chat" hidden></div>
+
 <div id="ov" class="ov" hidden></div>
 <script>
 const R=['','1','2','3','4','5'],ST=['Not started','In progress','Completed'],PR=['Low','Medium','High'];
@@ -168,7 +154,7 @@ due.sort((a,b)=>a.d<b.d?-1:1);
 h+=due.length?'<div class="card">'+due.slice(0,10).map(x=>`<div style="padding:5px 0;cursor:pointer" data-s="${x.s.id}" data-i="${x.i}">${x.s.ic} <b>${esc(title(x.s,x.e))}</b> <span class="od">· ${esc(x.d)}</span></div>`).join('')+'</div>':'<div class="card mu">Nothing due. Add target or revision dates to your entries and they will show up here.</div>';
 h+='<p class="note">Data is saved in this browser only. AI scores are practice estimates, not official Versant or interview results.</p>';
 m.innerHTML=h;if(typeof versantHub==='function'&&typeof BK!=='undefined')versantHub(BK.ver,m.querySelector('#dashVersant'));m.querySelectorAll('[data-s]').forEach(el=>el.onclick=()=>edit(sec(el.dataset.s),+el.dataset.i));
-const g=q=>m.querySelector(q);g('#ex').onclick=expo;g('#im').onclick=impo;g('#pl').onclick=()=>{fab.click();send('Build me a day-by-day plan for this week from my weak areas and my exam date.')};g('#ed').onchange=ev=>{try{localStorage.setItem('pt_ex',ev.target.value)}catch(x){}dash(m)}}
+const g=q=>m.querySelector(q);g('#ex').onclick=expo;g('#im').onclick=impo;g('#ed').onchange=ev=>{try{localStorage.setItem('pt_ex',ev.target.value)}catch(x){}dash(m)}}
 function title(s,e){return e[s.f[0][0]]||e[s.f[2][0]]||'Untitled'}
 
 let flt='';
@@ -391,7 +377,7 @@ const vs={};D.ver.forEach(e=>{const v=[e.fluency,e.grammar,e.listen].map(num).fi
 const rank=o=>Object.entries(o).map(([t,v])=>[t,mean(v)]).sort((a,b)=>a[1]-b[1]).slice(0,5);
 const bar=([t,p])=>`<div style="margin:6px 0"><div class="mu">${esc(t)} · ${p}%</div><div class="bar"><i style="width:${p}%;${p<60?'background:var(--wn)':''}"></i></div></div>`;
 const a=rank(by),v=rank(vs),st=streak();
-return `${saveError?'<div class="card od" role="status" style="margin-top:10px">Your browser could not save the latest changes. Export a backup and check available browser storage.</div>':''}<div class="grid" style="margin-top:12px"><div class="card"><h3>🎯 Exam countdown</h3><div class="big">${dl==null?'—':dl<0?'Passed':dl+' days'}</div><label>Placement / test date</label><input type="date" id="ed" value="${esc(ex)}"><div class="mu" style="margin-top:6px">🔥 Streak: ${st} day${st===1?'':'s'}</div></div><div class="card"><h3>⚠️ Weakest areas</h3>${a.length||v.length?(a.length?'<div class="mu">Aptitude topics (accuracy)</div>'+a.map(bar).join(''):'')+(v.length?'<div class="mu">Versant skills (avg score)</div>'+v.map(bar).join(''):''):'<div class="mu">Log aptitude attempts and Versant scores to see your weakest areas here.</div>'}<button class="p" id="pl" style="margin-top:8px">✨ Build my plan</button></div><div class="card"><h3>💾 Backup</h3><div class="mu">Your data is saved only in this browser. Export it regularly and import it on a new device.</div><div class="tools" style="margin:10px 0 0"><button class="s" id="ex">Export</button><button class="s" id="im">Import</button></div></div></div>`}
+return `${saveError?'<div class="card od" role="status" style="margin-top:10px">Your browser could not save the latest changes. Export a backup and check available browser storage.</div>':''}<div class="grid" style="margin-top:12px"><div class="card"><h3>🎯 Exam countdown</h3><div class="big">${dl==null?'—':dl<0?'Passed':dl+' days'}</div><label>Placement / test date</label><input type="date" id="ed" value="${esc(ex)}"><div class="mu" style="margin-top:6px">🔥 Streak: ${st} day${st===1?'':'s'}</div></div><div class="card"><h3>⚠️ Weakest areas</h3>${a.length||v.length?(a.length?'<div class="mu">Aptitude topics (accuracy)</div>'+a.map(bar).join(''):'')+(v.length?'<div class="mu">Versant skills (avg score)</div>'+v.map(bar).join(''):''):'<div class="mu">Log aptitude attempts and Versant scores to see your weakest areas here.</div>'}</div><div class="card"><h3>💾 Backup</h3><div class="mu">Your data is saved only in this browser. Export it regularly and import it on a new device.</div><div class="tools" style="margin:10px 0 0"><button class="s" id="ex">Export</button><button class="s" id="im">Import</button></div></div></div>`}
 function expo(){const ov=document.getElementById('ov');ov.hidden=false;
 ov.innerHTML='<div class="md"><h3 style="margin:0 0 8px">Export data</h3><p class="mu">Download the backup file, or copy the text and keep it somewhere safe.</p><textarea id="jx" style="min-height:150px" readonly></textarea><div class="tools" style="margin-top:12px"><button class="p" id="dw">Download file</button><button class="s" id="cp">Copy</button><button class="s" id="cl">Close</button></div><div class="mu" id="em"></div></div>';
 const t=ov.querySelector('#jx'),em=ov.querySelector('#em');t.value=JSON.stringify({D,exam:exam()});
@@ -835,33 +821,6 @@ $('#tmin').oninput=()=>{if(!run)draw()};
 $('#tuse').onclick=()=>{if(run)stop();const m=Math.round(el/6)/10;const f=$('[data-k="time"]');if(f){f.value=m;e.time=String(m)}$('#tmsg').textContent='Saved '+m+' min to Time taken. Remember to press Save.'};
 draw();return stop}
 
-/* AI coach */
-let SMP=null,hist=[];
-(async()=>{try{const sm=await claude.use('sample');if(sm){SMP=(p,o)=>sm(p,o);window._sm=sm;document.getElementById('fab').hidden=false}}catch(e){}})();
-function ctx(){
- const out={generatedAt:today,sections:{}};
- S.forEach(s=>{
-  const L=D[s.id]||[],completed=L.filter(e=>e.status==='Completed'),scores=completed.map(e=>Number(e.score??e.accuracy??e.fluency??e.quiz)).filter(Number.isFinite);
-  const weakCounts={};L.forEach(e=>{const w=String(e.weak||e.mist||e.imp||e.fb||'').trim();if(w)weakCounts[w]=(weakCounts[w]||0)+1});
-  out.sections[s.name]={totalEntries:L.length,completed:completed.length,inProgress:L.filter(e=>e.status==='In progress').length,averageRecordedScore:scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):null,topics:[...new Set(L.map(e=>String(e.topic||e.skill||e.act||e.cat||e.q||'').trim()).filter(Boolean))].slice(-20),commonWeakAreas:Object.entries(weakCounts).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([area,count])=>({area,count})),recent:L.slice(-8).map(e=>({topic:title(s,e),status:e.status||'Not started',score:e.score??e.accuracy??e.fluency??null,weak:e.weak||e.mist||e.imp||''}))};
- });
- try{const mn=JSON.parse(localStorage.getItem('pt_mn')||'{}');const log=Object.values(mn.log||{});out.mistakeNotebook={loggedMistakes:log.length,dueReviews:log.filter(e=>!e.done&&e.due<=Date.now()).length,mastered:log.filter(e=>e.done).length,chapters:Object.fromEntries(Object.entries(log.reduce((a,e)=>{a[e.ch]=(a[e.ch]||0)+Number(e.wrong||0);return a},{})).slice(0,20)),recentMistakes:log.sort((a,b)=>(b.last||0)-(a.last||0)).slice(0,6).map(e=>({question:String(e.q||'').slice(0,180),chapter:e.ch,wrong:e.wrong,cause:e.cause||'Uncategorised'}))}}catch(e){out.mistakeNotebook={available:false}}
- return JSON.stringify(out).slice(0,10000)
-}
-const SYS='You are the built-in AI placement mentor. Use only the supplied tracker context for claims about student performance. Explicitly say when data is missing; never invent scores, attempts or weaknesses. Distinguish Mentor Mode (planning, diagnosis, guidance) from Practice Mode (one question at a time, wait for the response, evaluate first attempt, explain and offer retry). For plans cover Aptitude, Versant, GD, GK, Interview and ERP with realistic time and rest. For GD evaluate vertical/industry, technological, legal, economic, social, environmental, political, sustainable, philosophical, historical, future and ethical perspectives. Scores are practice estimates, not official results. Do not claim to hear recordings unless audio was actually provided and accessible. Plain text, concise, evidence-based.';
-const chat=document.getElementById('chat'),fab=document.getElementById('fab');
-fab.onclick=()=>{chat.hidden=false;fab.hidden=true;if(!chat.dataset.b){chat.dataset.b=1;chat.innerHTML=`<div class="hd"><span>✨ AI coach</span><select id="aiProvider" aria-label="Choose AI assistant" title="Choose AI assistant" style="width:auto;min-width:116px;min-height:34px;padding:4px 8px;font-size:12px;margin-left:auto"><option value="auto">Auto (recommended)</option><option value="claude">Claude</option><option value="openai">ChatGPT</option><option value="gemini">Gemini</option></select><button class="s" id="x" style="padding:2px 9px">×</button></div><div class="msgs" id="ms"><div class="m a">Hi! I can build a study plan, quiz you, mock-interview you, or review your weak areas. Your message and a short tracker summary are sent to the connected AI service when you chat. What would you like to work on?</div></div><div class="chips">${['Plan my week','Create my daily study routine','How should I improve aptitude?','Start Versant practice','Give me a GD topic and evaluate 12 POVs','Ask me an HR interview question','Help me revise ERP and SAP','Give me today’s GK quiz','Prepare my placement SWOT','How do I improve my resume?'].map(t=>`<button>${t}</button>`).join('')}</div><div class="in"><input id="ci" placeholder="Ask anything…"><button class="p" id="cs">Send</button></div>`;
-const aiProvider=chat.querySelector('#aiProvider');const savedProvider=localStorage.getItem('placement-ai-provider');aiProvider.value=(!savedProvider||savedProvider==='claude'||savedProvider==='openai')?'auto':savedProvider;localStorage.setItem('placement-ai-provider',aiProvider.value);aiProvider.onchange=()=>{localStorage.setItem('placement-ai-provider',aiProvider.value);const ms=chat.querySelector('#ms');const note=document.createElement('div');note.className='m a';note.textContent='Assistant mode: '+({auto:'Automatic fallback (Claude → ChatGPT → Gemini)',openai:'ChatGPT',claude:'Claude',gemini:'Gemini'}[aiProvider.value])+'. New messages will use this setting.';ms.appendChild(note);ms.scrollTop=ms.scrollHeight};chat.querySelector('#x').onclick=()=>{chat.hidden=true;fab.hidden=false};
-chat.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(b.textContent));
-chat.querySelector('#cs').onclick=()=>send();chat.querySelector('#ci').onkeydown=e=>{if(e.key==='Enter')send()}}};
-async function send(t){const ci=chat.querySelector('#ci');t=t||ci.value.trim();if(!t)return;ci.value='';
-const ms=chat.querySelector('#ms');const add=(c,x)=>{const d=document.createElement('div');d.className='m '+c;d.textContent=x;ms.appendChild(d);ms.scrollTop=ms.scrollHeight;return d};
-add('u',t);const a=add('a','…');
-const activeSM=await getSM();if(!activeSM){a.textContent='The selected AI assistant is unavailable. Check its API key in Vercel Environment Variables and try again.';return}
-const sn=({dash:'Dashboard',bank:'Practice bank',comm:'Community bank',stu:'Students'})[cur]||sec(cur)?.name||'Dashboard';
-const msgs=hist.slice(-8).concat([{role:'user',content:`${SYS}\n\nTracker summary: ${ctx()}\nStudent is viewing: ${sn}. Today: ${today}. Placement/exam date: ${exam()||'not set'}.\n\nStudent says: ${t}`}]);
-try{const r=await activeSM(msgs,{cache:false,onText:({text})=>{a.textContent=text;ms.scrollTop=ms.scrollHeight}});a.textContent=r.text;hist.push({role:'user',content:t},{role:'assistant',content:r.text})}
-catch(e){const detail=e&&e.message?String(e.message):'';a.textContent=e&&e.code==='rate_limited'?'OpenAI rate/quota response: '+(detail||'Too many requests. Check API billing, project limits, and rate limits in the OpenAI Platform.'):(detail?'AI error: '+detail:'The AI coach is unavailable right now.')}}
 render();
 </script>
 </body>
