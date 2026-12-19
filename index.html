@@ -6,7 +6,7 @@
 <script>
 (async function () {
   try {
-    const response = await fetch('/Placement%20Prep%20Tracker.html', { cache: 'no-store' });
+    const response = await fetch('/Placement%20Prep%20Tracker.html');
     if (!response.ok) throw new Error('Could not load tracker');
     let html = await response.text();
     const marker = '<scr' + 'ipt>\nconst R=';
