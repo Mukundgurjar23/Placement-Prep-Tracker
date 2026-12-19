@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
         'authorization': 'Bearer ' + key
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || 'gpt-6.3-astra',
+        model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
         input,
         max_output_tokens: 1500,
         store: false,
