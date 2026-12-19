@@ -4,7 +4,7 @@ module.exports = async (req, res) => {
   const host = req.headers.host;
   const origin = req.headers.origin;
   if (origin && host && new URL(origin).host !== host) return res.status(403).json({ error: 'Cross-origin request blocked' });
-  const token = process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
+  const token = req.headers['x-vercel-oidc-token'] || process.env.AI_GATEWAY_API_KEY;
   if (!token) return res.status(503).json({ error: 'AI Gateway authentication is not available for this deployment yet.' });
   try {
     const { messages, mode, feedback } = req.body || {};
