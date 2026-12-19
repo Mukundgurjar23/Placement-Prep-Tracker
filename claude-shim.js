@@ -4,7 +4,7 @@
   const searchIntent = /\b(latest|current|today|recent|news|hiring|recruitment|openings|vacanc|202[5-9]|this week|this month|search|look up|research|company updates|market trends|live)\b/i;
   async function enrichForWeb(messages, force) {
     const last = [...messages].reverse().find(m => m && m.role === 'user');
-    const query = String(last && last.content || '').replace(/<[^>]*>/g, ' ').slice(0, 260);
+    const raw = String(last && last.content || '');\n    const studentText = raw.match(/Student says:\\s*([\\s\\S]*)$/i);\n    const query = String(studentText ? studentText[1] : raw).replace(/<[^>]*>/g, ' ').slice(0, 260);
     if (!query || !(force || searchIntent.test(query))) return { messages, searched: false };
     try {
       const r = await fetch('/api/web-search', {
