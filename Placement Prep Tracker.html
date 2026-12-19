@@ -311,18 +311,37 @@ KPMG:[
 ["How do you ensure accuracy when working with Excel data?","I check source data, use consistent formats, validate formulas and reconcile totals to reliable records. I also review unusual results and keep a clear record of assumptions."],
 ["How would you contribute as a fresher to a KPMG project team?","I would complete assigned research and analysis carefully, maintain organised documentation and communicate progress early. I would ask focused questions, accept feedback and support the team wherever needed."]
 ]};
+const MORE_COMPANIES=[
+'Google','Microsoft','Amazon','IBM','Accenture','TCS','Infosys','Wipro','Capgemini','HCLTech',
+'Flipkart','PhonePe','Razorpay','Zepto','Meesho','Swiggy','Dream11','CRED','Groww','Lenskart'
+];
+const COMPANY_STARTERS=[
+['What do you know about {company}?','{company} is a recognised organisation operating in its industry. I understand that it serves customers through its products or services and competes by creating value, maintaining quality and adapting to market needs. I would research its latest business updates, customers and offerings before the interview.'],
+['Why do you want to join {company}?','I am interested in {company} because the role would let me apply my academic learning, develop practical skills and contribute to business goals. I am looking for an environment where I can learn, take responsibility and grow through real work.'],
+['What do you know about the products or services of {company}?','I would explain the company’s main products or services, the customer problems they solve and the segments they serve. I would also mention one offering I have researched in detail and why it is relevant to customers.'],
+['Who are the competitors of {company}?','I would identify competitors that serve similar customers or solve similar problems, then compare their value proposition, pricing, distribution and customer experience. The relevant competitors depend on the specific business segment.'],
+['What strengths would you bring to {company}?','I would bring discipline, willingness to learn, analytical thinking and dependable execution. I would use these strengths to understand tasks quickly, work well with colleagues and deliver accurate work on time.'],
+['How can technology improve {company}’s operations?','Technology can improve process speed, data visibility, accuracy and customer experience. The right solution should address a clearly defined business problem, integrate with existing processes and be measured through outcomes such as cost, quality or turnaround time.'],
+['How would you handle an unhappy customer or client of {company}?','I would listen without interrupting, clarify the issue, acknowledge the customer’s concern and explain the available solution. I would avoid making promises I cannot keep and follow up until the issue is resolved or properly escalated.'],
+['How would you use data to make a decision at {company}?','I would first define the business question, identify reliable data and check it for completeness and accuracy. I would analyse relevant trends, explain the limitations and recommend an action supported by evidence.'],
+['What recent development about {company} have you followed?','I would prepare one verified recent development from the company’s official newsroom or a reliable business publication. I would explain what happened, why it matters to the company and what it could mean for customers or the industry.'],
+['Why should {company} hire you as a fresher?','As a fresher, I bring a strong learning mindset, commitment and a foundation in business concepts. I may not know every process on day one, but I am ready to learn, seek feedback and take ownership of assigned work.']
+];
+function companyQuestionSet(company){
+ return COMPANY_STARTERS.map(([q,a])=>[q.replaceAll('{company}',company),a.replaceAll('{company}',company)]);
+}
 function renderBig4QA(host){
  const wrap=document.createElement('div');wrap.className='card';wrap.style.marginTop='12px';
  const heading=document.createElement('h4');heading.textContent='🏢 Company interview question bank';
- const note=document.createElement('div');note.className='mu';note.textContent='Search or select a Big Four company to view its 10 basic interview questions and sample answers. Questions stay hidden until you choose a company.';
+ const note=document.createElement('div');note.className='mu';note.textContent='Search or select a company to view 10 basic interview questions and sample answers. Includes the Big Four, major MNCs and Indian unicorns. Questions stay hidden until you choose a company.';
  const bar=document.createElement('div');bar.className='tools';bar.style.margin='10px 0';bar.style.alignItems='center';
  const search=document.createElement('input');search.type='search';search.placeholder='Search a company…';search.setAttribute('list','big4-company-options');search.style.maxWidth='260px';
  const list=document.createElement('datalist');list.id='big4-company-options';
- const firms=Object.keys(BIG4_QA);
+ const firms=[...Object.keys(BIG4_QA),...MORE_COMPANIES];
  firms.forEach(firm=>{const opt=document.createElement('option');opt.value=firm;list.appendChild(opt)});
  const show=cbtn('Show questions',()=>{const firm=firms.find(x=>x.toLowerCase()===search.value.trim().toLowerCase());if(!firm){panel.textContent='Please choose Deloitte, PwC, EY or KPMG from the company list.';return}draw(firm)},'p');
  const panel=document.createElement('div');panel.className='company-question-results';
- function draw(firm){panel.innerHTML='';const label=document.createElement('h4');label.textContent=firm+' · 10 questions and sample answers';panel.appendChild(label);BIG4_QA[firm].forEach((item,i)=>{
+ function draw(firm){panel.innerHTML='';const label=document.createElement('h4');label.textContent=firm+' · 10 questions and sample answers';panel.appendChild(label);(BIG4_QA[firm]||companyQuestionSet(firm)).forEach((item,i)=>{
   const card=document.createElement('div');card.className='card';card.style.marginBottom='8px';
   const q=document.createElement('b');q.textContent=(i+1)+'. '+item[0];
   const ans=document.createElement('p');ans.style.cssText='white-space:pre-wrap;line-height:1.55;margin:8px 0';ans.textContent='Sample answer: '+item[1];
