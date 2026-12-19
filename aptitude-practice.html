@@ -44,7 +44,7 @@ function build(ch,i){
   const p=L+k+2,q=L+2*k+3,total=(p+q)*(10+L);
   const data=[
    ()=>make('Divide ₹'+total+' in the ratio '+p+':'+q+'. Find the smaller share.',total*p/(p+q),'Total parts = '+(p+q)+'. Smaller share = total × '+p+'/'+(p+q)+'.',L,''),
-   ()=>make('If A:B = '+p+':'+q+' and B:C = '+q+':'+(q+2)+', find A:C.',p/(q)*q/(q+2)* (q+2),p+':'+(q+2)+' after equalising B.',L),
+   ()=>textQ('If A:B = '+p+':'+q+' and B:C = '+q+':'+(q+2)+', find A:C.',[p+':'+(q+2),(p+q)+':'+(q+2),'1:1',q+':'+p],0,'The B terms already match, so A:C = '+p+':'+(q+2)+'.',L),
    ()=>make('A and B invest ₹'+(p*1000)+' and ₹'+(q*1000)+' for equal time. Divide ₹'+total+' profit. Find A’s share.',total*p/(p+q),'Equal time means profit ratio equals capital ratio '+p+':'+q+'.',L),
    ()=>make('If '+p+' pens cost ₹'+(p*12)+', what is the cost of '+(p+q)+' pens at the same rate?',(p+q)*12,'Unit price = ₹12; multiply by the required quantity.',L),
    ()=>make('Find x if '+p+':'+q+' = x:'+(q*2)+'.',p*2,'Cross multiply: x = '+p+' × 2.',L),
@@ -82,7 +82,7 @@ function build(ch,i){
    ()=>make('A trader gains ₹'+(cp*rate/100)+' on an item costing ₹'+cp+'. Find gain percentage.',rate,'Gain% = gain ÷ cost price × 100.',L,'%'),
    ()=>make('An item sold at '+rate+'% loss fetches ₹'+fmt(cp*(1-rate/100))+'. Find cost price.',cp,'CP = SP ÷ (1 − loss%).',L),
    ()=>make('A seller gives '+rate+'% discount on ₹'+cp+'. Find discount amount.',cp*rate/100,'Discount = marked price × rate/100.',L),
-   ()=>make('A trader sells two items for ₹'+cp+' each, one at '+rate+'% gain and one at '+rate+'% loss. Find net result.',0,'Equal selling prices with equal gain/loss percentages cause a net loss, not zero. (Correct calculation depends on cost prices.)',L)
+   ()=>make('A trader sells two items for ₹'+cp+' each, one at '+rate+'% gain and one at '+rate+'% loss. Find the overall loss percentage.',rate*rate/100,'For equal selling prices with equal gain and loss rates, net loss% = rate²/100.',L,'% loss')
   ];return data[k]();
  }
  case '05': {
@@ -137,7 +137,7 @@ function build(ch,i){
    ()=>make('Convert '+s+' km/h into m/s.',s*5/18,'Multiply km/h by 5/18.',L,' m/s'),
    ()=>make('A person travels '+s+' km at '+(20+L*5)+' km/h. Find time taken.',s/(20+L*5),'Time = distance ÷ speed.',L,' hours'),
    ()=>make('A train '+(100+L*20)+' m long crosses a pole in '+t+' seconds. Find speed.',(100+L*20)/t,'Speed = train length ÷ crossing time.',L,' m/s'),
-   ()=>make('A car travels equal distances at '+(30+L*5)+' and '+(50+L*5)+' km/h. Find average speed.',2*(30+L*5)*(50+L*5)/(80+2*L*10),'For equal distances, average speed = 2uv/(u+v).',L,' km/h'),
+   ()=>make('A car travels equal distances at '+(30+L*5)+' and '+(50+L*5)+' km/h. Find average speed.',2*(30+L*5)*(50+L*5)/(80+10*L),'For equal distances, average speed = 2uv/(u+v).',L,' km/h'),
    ()=>make('Two vehicles move in opposite directions at '+s+' and '+(s/2)+' km/h. Find relative speed.',s*1.5,'Opposite direction speeds are added.',L,' km/h'),
    ()=>make('A vehicle covers '+s+' km in '+t+' hours. How far will it travel in '+(t+2)+' hours at the same speed?',s/t*(t+2),'Distance = speed × time.',L,' km'),
    ()=>make('A train of length '+(120+L*30)+' m crosses a '+(180+L*20)+' m platform in '+t+' seconds. Find speed.',(300+L*50)/t,'Total distance = train length + platform length.',L,' m/s'),
@@ -163,7 +163,7 @@ function build(ch,i){
  case '10': {
   const q1=20+L*5+k*2,q2=40+L*5+k*3,vol=10+L*5;
   const data=[
-   ()=>make('A mixture contains '+q1+' L milk and '+q2+' L water. Find milk:water ratio.',q1/q2,'Divide both quantities by their HCF to reduce the ratio.',L),
+   ()=>textQ('A mixture contains '+q1+' L milk and '+q2+' L water. Find milk:water ratio.',[q1+':'+q2,q2+':'+q1,(q1+q2)+':'+q1,'1:1'],0,'Milk:water = '+q1+':'+q2+'. Reduce by the common factor if possible.',L),
    ()=>make('A '+vol+' L solution is '+(30+L*5)+'% acid. Find acid quantity.',vol*(30+L*5)/100,'Acid = total volume × concentration/100.',L,' L'),
    ()=>make('How much water must be added to '+vol+' L of '+(40+L*5)+'% solution to make it '+(20+L*5)+'%?',vol*((40+L*5)/(20+L*5)-1),'Solute remains constant: initial concentration × initial volume = final concentration × final volume.',L,' L'),
    ()=>make('Mix equal quantities of '+q1+'% and '+q2+'% solutions. Find final concentration.',(q1+q2)/2,'Equal quantities give the arithmetic mean concentration.',L,'%'),
@@ -227,7 +227,7 @@ function build(ch,i){
   const data=[
    ()=>make('Solve: x + '+a+' = '+b+'. Find x.',b-a,'Subtract '+a+' from both sides.',L),
    ()=>make('Solve: '+a+'x = '+(a*b)+'. Find x.',b,'Divide both sides by '+a+'.',L),
-   ()=>make('Solve: '+a+'x + '+b+' = '+(a*b+b)+'. Find x.',a,'Subtract '+b+, 'L'),
+   ()=>make('Solve: '+a+'x + '+b+' = '+(a*b+b)+'. Find x.',a,'Subtract '+b+' from both sides, then divide by '+a+'.',L),
    ()=>make('If x > '+a+' and x < '+(a+5)+', how many integer values can x take?',4,'Integers strictly between the bounds are '+(a+1)+', '+(a+2)+', '+(a+3)+', '+(a+4)+'.',L),
    ()=>make('Solve: '+(a+1)+'x − '+a+' = '+(a+1)+' × '+b+' − '+a+'. Find x.',b,'Add '+a+' and divide by '+(a+1)+'.',L),
    ()=>make('If 3x > '+(a*6)+', what is the smallest integer x?',Math.floor(a*2)+1,'Divide by 3: x > '+(a*2)+'.',L),
