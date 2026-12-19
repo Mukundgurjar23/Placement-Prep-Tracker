@@ -11,7 +11,7 @@
     let html = await response.text();
     const marker = '<scr' + 'ipt>\nconst R=';
     if (!html.includes(marker)) throw new Error('Tracker script marker not found');
-    html = html.replace(marker, '<scr' + 'ipt src="/claude-shim.js?v=autofallback1"></scr' + 'ipt>\n<scr' + 'ipt>\nconst R=');
+    html = html.replace(marker, '<scr' + 'ipt src="/claude-shim.js?v=autofallback2"></scr' + 'ipt>\n<scr' + 'ipt>\nconst R=');
     document.open();
     document.write(html);
     document.close();
