@@ -1,11 +1,30 @@
 // Makes the tracker's AI features work outside claude.ai by calling your own /api/claude endpoint.
 (function () {
   const norm = p => (typeof p === 'string' ? [{ role: 'user', content: p }] : p);
+  const searchIntent = /\\b(latest|current|today|recent|news|hiring|recruitment|openings|vacanc|202[5-9]|this week|this month|search|look up|research|company updates|market trends|live)\\b/i;
+  async function enrichForWeb(messages, force) {
+    const last = [...messages].reverse().find(m => m && m.role === 'user');
+    const query = String(last && last.content || '').replace(/<[^>]*>/g, ' ').slice(0, 260);
+    if (!query || !(force || searchIntent.test(query))) return { messages, searched: false };
+    try {
+      const r = await fetch('/api/web-search', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ query })
+      });
+      const data = await r.json().catch(() => ({}));
+      const items = Array.isArray(data.items) ? data.items : [];
+      if (!r.ok || !items.length) return { messages, searched: false };
+      const context = 'Live web search results (provider: ' + (data.provider || 'web search') + '). Use these as current evidence, distinguish facts from inference, and cite the source URLs in your answer.\\n' +
+        items.map((x, i) => (i + 1) + '. ' + x.title + '\\n' + x.snippet + '\\nSource: ' + x.link).join('\\n\\n');
+      return { messages: messages.concat([{ role: 'user', content: 'Use these live search results when answering the preceding request. Do not invent details or sources.\\n\\n' + context }]), searched: true };
+    } catch (e) { return { messages, searched: false }; }
+  }
   async function call(messages, webSearch) {
+    const enriched = await enrichForWeb(messages, webSearch);
     const r = await fetch('/api/claude', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ messages, webSearch: !!webSearch })
+      body: JSON.stringify({ messages: enriched.messages, webSearch: !!webSearch || enriched.searched })
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -79,7 +98,7 @@
     if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
     throw new Error('Bad JSON');
   };
-  openai.limits = async () => ({ webSearch: false });
+  openai.limits = async () => ({ webSearch: true });
   const downloads = {
     save: async ({ filename, data }) => {
       const blob = data instanceof Blob ? data : new Blob([data]);
