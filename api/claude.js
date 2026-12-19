@@ -5,17 +5,19 @@ module.exports = async (req, res) => {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return res.status(500).json({ error: 'ANTHROPIC_API_KEY is not set on the server' });
   try {
-    const { messages, webSearch } = req.body || {};
-    if (!Array.isArray(messages) || !messages.length || JSON.stringify(messages).length > 30000) {
+    const { messages, webSearch, system } = req.body || {};
+    if (!Array.isArray(messages) || !messages.length || messages.length > 20 || JSON.stringify(messages).length > 24000 || (system && String(system).length > 6000)) {
       return res.status(400).json({ error: 'Bad request' });
     }
-    const clean = messages.slice(-10).map(m => ({
-      role: m.role === 'assistant' ? 'assistant' : 'user',
-      content: String(m.content).slice(0, 12000)
-    }));
+    const clean = messages.slice(-12).map(m => ({
+      role: m && m.role === 'assistant' ? 'assistant' : 'user',
+      content: String(m && m.content || '').slice(0, 5000)
+    })).filter(m => m.content.trim());
+    if (!clean.length) return res.status(400).json({ error: 'Empty conversation' });
     const body = {
       model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
       max_tokens: 1500,
+      system: system ? String(system).slice(0, 6000) : undefined,
       messages: clean
     };
     if (webSearch) body.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }];
