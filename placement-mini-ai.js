@@ -8,11 +8,21 @@ const $=s=>document.querySelector(s);
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function progressContext(){
  let d={};try{const raw=JSON.parse(localStorage.getItem('pt1')||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))d=raw}catch(e){}
- const sections=[['apt','Aptitude'],['ver','Versant'],['gd','Group Discussion'],['ga','General Awareness'],['int','Personal Interview'],['erp','ERP']];
- const rows=sections.map(([id,name])=>{const a=Array.isArray(d[id])?d[id]:[];const completed=a.filter(x=>x&&x.status==='Completed').length;const attempted=a.reduce((n,x)=>n+(Number(x&&x.att)||0),0);const correct=a.reduce((n,x)=>n+(Number(x&&x.cor)||0),0);return {section:name,records:a.length,completed,attempted,correct,accuracy:attempted?Math.round(correct/attempted*100):null,weakAreas:a.map(x=>x&&x.weak).filter(Boolean).slice(0,8),nextPractice:a.map(x=>x&&x.next).filter(Boolean).slice(0,8)}});
- const bp=d.bankProgress&&typeof d.bankProgress==='object'?Object.values(d.bankProgress):[];
- return {subjectProgress:rows,practiceBank:bp.map(x=>({section:x.label||'Practice section',total:Number(x.total)||0,answered:Array.isArray(x.answered)?x.answered.length:0})),note:'This is a read-only snapshot of saved tracker records. Missing values are not zero performance.'};
+ const mean=a=>{const v=a.filter(x=>x!=null&&Number.isFinite(x));return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):null};
+ const num=v=>{if(v===''||v==null)return null;const n=Number(v);return Number.isFinite(n)?n:null};
+ const configs=[
+ {id:'apt',name:'Aptitude',score:e=>{const a=num(e.att),c=num(e.cor);return a!=null&&a>0&&c!=null?Math.round(c/a*100):num(e.accuracy)},detail:e=>({topic:e.topic||e.sub||'',attempted:e.att??null,correct:e.cor??null,weak:e.weak||'',nextPractice:e.next||''})},
+ {id:'ver',name:'Versant',score:e=>mean(['fluency','grammar','listen'].map(k=>num(e[k]))),detail:e=>({skill:e.skill||'',activity:e.act||'',fluency:e.fluency??null,grammar:e.grammar??null,listening:e.listen??null,mistakes:e.mist||'',goal:e.goal||''})},
+ {id:'gd',name:'Group Discussion',score:e=>mean(['clarity','comm','team','rel'].map(k=>num(e[k])).filter(x=>x!=null).map(x=>x*20)),detail:e=>({topic:e.topic||'',clarity:e.clarity??null,communication:e.comm??null,teamwork:e.team??null,relevance:e.rel??null,feedback:e.fb||''})},
+ {id:'ga',name:'General Awareness',score:e=>num(e.quiz),detail:e=>({topic:e.topic||'',event:e.event||'',quiz:e.quiz??null,revision:e.rev||''})},
+ {id:'int',name:'Personal Interview',score:e=>mean(['cf','clar'].map(k=>num(e[k])).filter(x=>x!=null).map(x=>x*20)),detail:e=>({question:e.q||'',category:e.cat||'',confidence:e.cf??null,clarity:e.clar??null,improvement:e.imp||''})},
+ {id:'erp',name:'ERP',score:e=>mean([num(e.score),num(e.und)==null?null:num(e.und)*20]),detail:e=>({module:e.mod||'',topic:e.topic||'',process:e.proc||'',understanding:e.und??null,quizScore:e.score??null})}
+ ];
+ const sections=configs.map(s=>{const entries=Array.isArray(d[s.id])?d[s.id]:[],scores=entries.map(s.score).filter(x=>x!=null&&x>=0&&x<=100);return {section:s.name,entries:entries.length,completed:entries.filter(e=>e.status==='Completed').length,averageScore:mean(scores),recent:entries.slice(-5).map(s.detail)}});
+ const bank=d.bankProgress&&typeof d.bankProgress==='object'?Object.values(d.bankProgress):[];
+ return {sections,practiceBank:bank.map(x=>({section:x.label||'Practice section',total:Number(x.total)||0,answered:Array.isArray(x.answered)?x.answered.length:0})),note:'Read-only snapshot. Missing data means not recorded, not zero performance. Never modify tracker progress.'};
 }
+
 function loadHistory(){try{const a=JSON.parse(sessionStorage.getItem(HISTORY)||'[]');return Array.isArray(a)?a.slice(-MAX_HISTORY):[]}catch(e){return []}}
 function saveHistory(a){try{sessionStorage.setItem(HISTORY,JSON.stringify(a.slice(-MAX_HISTORY)))}catch(e){}}
 function init(){
