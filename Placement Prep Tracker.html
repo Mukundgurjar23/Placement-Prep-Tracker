@@ -181,6 +181,71 @@ tr.r:hover{background:var(--ac2)}
  .card,.tw,.md,.theme-toggle,nav,#nav,.op,.sub button,button.s,input,select,textarea{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--sf)}
 }
 
+
+/* High-contrast multicolour glass refresh */
+:root{
+ --bg:#e9efff;--sf:rgba(255,255,255,.70);--tx:#17233f;--mu:#52627f;
+ --bd:rgba(93,112,171,.24);--ac:#5146d8;--ac2:rgba(81,70,216,.14);
+ --shadow:0 16px 42px rgba(48,63,128,.14);
+}
+:root[data-theme="dark"]{
+ --bg:#081326;--sf:rgba(19,34,62,.76);--tx:#f3f6ff;--mu:#b3c2df;
+ --bd:rgba(157,181,255,.24);--ac:#a99cff;--ac2:rgba(169,156,255,.19);
+ --shadow:0 18px 48px rgba(0,0,0,.32);
+}
+html{background:var(--bg)}
+body{
+ background:
+  radial-gradient(ellipse at 8% 8%,rgba(99,102,241,.28),transparent 34%),
+  radial-gradient(ellipse at 92% 14%,rgba(14,165,233,.24),transparent 32%),
+  radial-gradient(ellipse at 78% 88%,rgba(236,72,153,.18),transparent 35%),
+  radial-gradient(ellipse at 15% 92%,rgba(20,184,166,.18),transparent 32%),
+  linear-gradient(135deg,#edf2ff 0%,#e8f4ff 48%,#f7edff 100%);
+ background-attachment:fixed;
+}
+:root[data-theme="dark"] body{
+ background:
+  radial-gradient(ellipse at 8% 8%,rgba(99,102,241,.24),transparent 34%),
+  radial-gradient(ellipse at 92% 14%,rgba(14,165,233,.18),transparent 32%),
+  radial-gradient(ellipse at 78% 88%,rgba(236,72,153,.13),transparent 35%),
+  radial-gradient(ellipse at 15% 92%,rgba(20,184,166,.12),transparent 32%),
+  linear-gradient(135deg,#071326 0%,#101b38 52%,#1b1738 100%);
+ background-attachment:fixed;
+}
+.card,.tw,.md,.theme-toggle,nav button,#nav button,.sub button{
+ background:var(--sf);
+ border:1px solid var(--bd);
+ backdrop-filter:blur(24px) saturate(180%);
+ -webkit-backdrop-filter:blur(24px) saturate(180%);
+ box-shadow:var(--shadow);
+}
+.card{border-radius:18px}
+.grid>.card:before{height:4px;background:linear-gradient(90deg,#6258e8,#16a6c8,#e879b9)}
+nav{background:color-mix(in srgb,var(--sf) 78%,transparent);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%)}
+#nav{background:color-mix(in srgb,var(--sf) 80%,transparent)!important}
+button.p,nav button.on,.sub button.on{
+ background:linear-gradient(115deg,#5146d8 0%,#287fd1 52%,#0d9eaa 100%);
+ color:#fff;border:0;
+}
+button.s{background:color-mix(in srgb,var(--sf) 86%,transparent);border-color:var(--bd)}
+input,select,textarea{
+ background:color-mix(in srgb,var(--sf) 82%,transparent);
+ border:1px solid var(--bd);
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.bar{background:color-mix(in srgb,var(--ac2) 85%,transparent)}
+.bar i{background:linear-gradient(90deg,#6258e8,#238bd1,#12a89d)}
+.md{background:color-mix(in srgb,var(--sf) 90%,transparent)}
+.ov{background:rgba(8,15,35,.48);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.op{background:color-mix(in srgb,var(--sf) 84%,transparent)}
+.tag{background:rgba(99,102,241,.15);color:var(--tx)}
+@media(hover:hover){
+ .card:hover,.tw:hover{border-color:rgba(99,102,241,.48);box-shadow:0 20px 50px rgba(57,73,145,.20)}
+}
+@media(prefers-reduced-transparency:reduce){
+ .card,.tw,.md,.theme-toggle,nav,#nav,.op,.sub button,button.s,input,select,textarea{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--sf)}
+}
+
 </style>
 </head>
 <body>
