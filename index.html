@@ -6,18 +6,23 @@
 <script>
 (async function () {
   try {
-    const response = await fetch('/Placement%20Prep%20Tracker.html');
-    if (!response.ok) throw new Error('Could not load tracker');
+    const response = await fetch('/Placement%20Prep%20Tracker.html', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not load tracker (' + response.status + ')');
     let html = await response.text();
-    const marker = '<scr' + 'ipt>\nconst R=';
-    if (!html.includes(marker)) throw new Error('Tracker script marker not found');
-    html = html.replace(marker, '<scr' + 'ipt src="/claude-shim.js?v=miniassistant1"></scr' + 'ipt>\n<scr' + 'ipt src="/placement-mini-ai.js?v=2"></scr' + 'ipt>\n<scr' + 'ipt src="/communication-partner.js?v=2"></scr' + 'ipt>\n<scr' + 'ipt>\nconst R=');
+    const marker = /<script>\s*(?=const R=)/;
+    if (!marker.test(html)) throw new Error('Tracker initialization script was not found.');
+    html = html.replace(marker,
+      '<scr' + 'ipt src="/claude-shim.js?v=miniassistant1"></scr' + 'ipt>\n' +
+      '<scr' + 'ipt src="/placement-mini-ai.js?v=3"></scr' + 'ipt>\n' +
+      '<scr' + 'ipt src="/communication-partner.js?v=2"></scr' + 'ipt>\n' +
+      '<scr' + 'ipt>\n');
     document.open();
     document.write(html);
     document.close();
   } catch (error) {
-    document.body.textContent = 'The tracker could not load. Please refresh or contact support.';
-    console.error(error);
+    document.body.innerHTML = '<main style="font:16px system-ui;padding:24px;max-width:720px;margin:auto"><h2>Placement Prep Tracker could not load</h2><p></p><button onclick="location.reload()">Retry</button></main>';
+    document.querySelector('main p').textContent = error && error.message ? error.message : 'Please refresh and try again.';
+    console.error('Tracker loader error:', error);
   }
 })();
 </script>
