@@ -1018,6 +1018,7 @@ function versantHub(V,root){
  const counts={read:V.read?.length||0,repeat:V.repeat?.length||0,short:V.shortAnswers?.length||0,build:V.sentenceBuilds?.length||0,story:V.stories?.length||0,open:V.topics?.length||0};
  sets.forEach(([name,desc,key,skill,activity,audio])=>{const c=document.createElement('div');c.className='card';c.style.cssText='margin:8px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap';const info=document.createElement('div');const h=document.createElement('b');h.textContent=name;const small=document.createElement('div');small.className='mu';small.textContent=desc+' · '+(counts[key]||0)+' items';info.append(h,small);const b=document.createElement('button');b.className='p';b.textContent='Start';b.disabled=!counts[key];b.onclick=()=>{hub.hidden=true;active.hidden=false;active.innerHTML='';const back=document.createElement('button');back.className='s';back.textContent='← All Versant practice';back.style.marginBottom='10px';back.onclick=()=>{const x=active.firstElementChild;if(x&&x._cleanup)x._cleanup();active.hidden=true;hub.hidden=false;active.innerHTML=''};const practice=sequentialVersant(name,V[key],skill,activity,key);practice.addEventListener('versant-again',()=>{if(practice._cleanup)practice._cleanup();active.innerHTML='';active.append(back,sequentialVersant(name,V[key],skill,activity,key))});active.append(back,practice)};c.append(info,b);hub.appendChild(c)});
  root.append(hub,active);active.hidden=true;
+ if(window.PTVersantMedia&&typeof window.PTVersantMedia.mount==='function')window.PTVersantMedia.mount(root);
 }
 
 async function bank(m){
@@ -1090,5 +1091,6 @@ draw();return stop}
 
 render();
 </script>
+<script src="/versant-media-assessment.js" defer></script>
 </body>
 </html>
