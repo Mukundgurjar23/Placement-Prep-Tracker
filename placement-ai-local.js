@@ -20,29 +20,29 @@ function history(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'
 function saveRecord(record){
  const saved={...record,id:Date.now()+'-'+Math.random().toString(36).slice(2,7),date:new Date().toISOString()};
  const h=history();h.unshift(saved);localStorage.setItem(HISTORY_KEY,JSON.stringify(h.slice(0,300)));
- // Mirror Reading Aloud / speaking assessments into the tracker's existing Versant records.
- // Preserve all existing candidate data and append one new scored practice entry.
+ // Update only Mukund's candidate profile. Do not write speaking results into tracker-wide pt1 data.
  if(record.module==='Speaking'&&Number.isFinite(Number(record.score))){
   try{
-   const tracker=JSON.parse(localStorage.getItem('pt1')||'{}');
-   if(tracker&&typeof tracker==='object'&&!Array.isArray(tracker)){
-    if(!Array.isArray(tracker.ver))tracker.ver=[];
-    tracker.ver.push({
-     skill:'Speaking',
-     act:'Reading Aloud (AI Coach)',
-     fluency:Number(record.score),
-     date:saved.date.slice(0,10),
-     time:Math.max(1,Math.round((Number(record.duration)||0)/60)),
-     mist:String(record.transcript||'').slice(0,5000),
-     goal:'Review the AI Coach feedback and practise the identified improvements.',
-     source:'placement-ai-local',
-     aiScore:Number(record.score),
-     wordsPerMinute:Number(record.wordsPerMinute)||0,
-     targetMatch:record.targetMatch==null?'':Number(record.targetMatch)
-    });
-    localStorage.setItem('pt1',JSON.stringify(tracker));
+   const profile=JSON.parse(localStorage.getItem('pt_prof')||'null');
+   if(profile&&/mukund/i.test(String(profile.name||''))){
+    const report=profile.readingAloud&&typeof profile.readingAloud==='object'?profile.readingAloud:{activities:[
+     {activity:1,topic:'Small Business',score:86,pace:124},
+     {activity:2,topic:'Digital Payments',score:89,pace:106},
+     {activity:3,topic:'Reading Habit',score:90,pace:106},
+     {activity:4,topic:'Teamwork',score:91,pace:100},
+     {activity:6,topic:'Water Conservation',score:90,pace:100},
+     {activity:7,topic:'Internships',score:92,pace:115},
+     {activity:8,topic:'Online Learning',score:93,pace:109},
+     {activity:9,topic:'Company Reputation',score:94,pace:116},
+     {activity:10,topic:'Urban Trees',score:93,pace:133}
+    ],practiceWords:['Opportunity','Communication','Organisation','Thoughtful','Interests','Locations','Self-discipline','Interaction','Resources','Practical','Reputation','Dependable','Relationships','Advertisement','Absorbing','Suitable','Residents','Littering'],improvementAreas:['Pronounce longer multi-syllable words clearly.','Finish word endings and final consonants distinctly.','Maintain a steady pace without rushing.','Improve word-by-word accuracy and avoid omissions or substitutions.','Keep sentence rhythm natural and pause at punctuation.']};
+    report.activities=Array.isArray(report.activities)?report.activities:[];
+    report.activities.push({activity:report.activities.reduce((m,x)=>Math.max(m,Number(x.activity)||0),0)+1,topic:String(record.title||'Reading Aloud'),score:Number(record.score),pace:Number(record.wordsPerMinute)||0,date:saved.date,duration:Number(record.duration)||0,transcript:String(record.transcript||'').slice(0,5000),wordsToPractise:Array.isArray(record.wordsToPractise)?record.wordsToPractise:[]});
+    profile.readingAloud=report;profile.readingAloudUpdatedAt=saved.date;
+    localStorage.setItem('pt_prof',JSON.stringify(profile));
+    window.dispatchEvent(new CustomEvent('pt:reading-aloud-updated'));
    }
-  }catch(e){console.warn('Could not sync speaking score to Versant results:',e)}
+  }catch(e){console.warn('Could not update Mukund candidate profile:',e)}
  }
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
