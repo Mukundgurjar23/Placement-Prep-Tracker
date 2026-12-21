@@ -61,19 +61,27 @@ function scoreText(expected,actual){
 }
 async function decodeAudio(file){
  const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Web Audio is not supported in this browser.');
+ if(file.type.startsWith('video/'))throw new Error('This version needs an audio file. Export the video audio as MP3 or WAV and upload it again.');
  const ctx=new C();try{
-  const ab=await file.arrayBuffer(),buf=await ctx.decodeAudioData(ab);
+  const ab=await file.arrayBuffer();let buf;
+  try{buf=await ctx.decodeAudioData(ab)}catch(e){throw new Error('The browser could not decode this audio. Try MP3 or WAV, and make sure the file is not corrupted.')}
   const target=16000,ratio=buf.sampleRate/target,len=Math.floor(buf.length/ratio),mono=new Float32Array(len);
   for(let i=0;i<len;i++){const pos=i*ratio,idx=Math.floor(pos),frac=pos-idx;let sum=0,count=0;for(let ch=0;ch<buf.numberOfChannels;ch++){const d=buf.getChannelData(ch);sum+=(d[idx]||0)*(1-frac)+(d[Math.min(idx+1,d.length-1)]||0)*frac;count++}mono[i]=sum/count}
-  const rms=()=>{let sum=0;for(let i=0;i<mono.length;i+=1600)sum+=mono[i]*mono[i];return Math.sqrt(sum/Math.max(1,Math.ceil(mono.length/1600)))};
-  return {audio:mono,duration:buf.duration,rms:rms()};
+  let energy=0,frames=0,silent=0,longest=0,current=0;const frame=320,threshold=0.012;
+  for(let i=0;i<mono.length;i+=frame){let sum=0,end=Math.min(i+frame,mono.length);for(let j=i;j<end;j++)sum+=mono[j]*mono[j];const level=Math.sqrt(sum/Math.max(1,end-i));energy+=level;frames++;if(level<threshold){silent++;current+=end-i;longest=Math.max(longest,current)}else current=0}
+  const silenceRatio=frames?silent/frames:0,meanLevel=frames?energy/frames:0;
+  if(buf.duration<1)throw new Error('Recording is too short. Please upload at least a few seconds of speech.');
+  if(meanLevel<0.003)throw new Error('The recording appears silent or its volume is too low. Check your microphone and upload a clearer recording.');
+  return {audio:mono,duration:buf.duration,meanLevel,silenceRatio,longestSilence:longest/target};
  }finally{await ctx.close()}
 }
 async function transcribe(file,msg){
  const p=await loadModel('speech',msg),decoded=await decodeAudio(file);
- status(msg,'Transcribing locally on your device…');
- const out=await p(decoded.audio,{language:'english',task:'transcribe',chunk_length_s:20,stride_length_s:4});
- return {text:(out.text||'').trim(),duration:decoded.duration,rms:decoded.rms};
+ status(msg,'Transcribing speech locally on your device. Keep this tab open…');
+ const out=await p(decoded.audio,{sampling_rate:16000,language:'english',task:'transcribe',chunk_length_s:20,stride_length_s:4});
+ const text=(Array.isArray(out)?out[0]?.text:out?.text)||'';
+ if(!text.trim())throw new Error('The speech model returned an empty transcript. Check the recording volume, language and audio quality, then try again.');
+ return {text:text.trim(),duration:decoded.duration,meanLevel:decoded.meanLevel,silenceRatio:decoded.silenceRatio,longestSilence:decoded.longestSilence};
 }
 function writing(root){
  const task=el('select');['Professional email','Reading comprehension summary','Essay / paragraph','Business writing','Grammar correction'].forEach(x=>task.add(el('option',{text:x})));
@@ -109,18 +117,29 @@ function listening(root){
  root.append(field('Audio file (MP3, WAV, M4A where browser decoding is supported)',file),field('Expected transcript / answer key (optional)',expected),el('div',{class:'tools'},[run]),msg);
 }
 function speaking(root){
- const file=el('input',{type:'file',accept:'audio/*,video/webm,video/mp4'}),target=area('Optional: paste the passage or prompt you were asked to speak…',3),msg=note('The local speech model transcribes your recording. Pace and transcript similarity are estimates; pronunciation cannot be reliably certified from a transcript.');
+ const file=el('input',{type:'file',accept:'audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/m4a,audio/webm,audio/ogg'}),target=area('Optional: paste the passage or prompt you were asked to speak…',3),msg=note('Upload an audio recording. The local model transcribes it, then the evaluator measures pace, pauses, filler words and (if supplied) target accuracy.');
  const run=btn('Evaluate speaking recording','p',async()=>{
-  if(!file.files[0]){status(msg,'Choose a recording first.',true);return}
-  run.disabled=true;try{
-   const r=await transcribe(file.files[0],msg),words=r.text.trim().split(/\s+/).filter(Boolean).length,wpm=r.duration?Math.round(words/(r.duration/60)):0,match=target.value.trim()?scoreText(target.value,r.text):null;
-   const pace=wpm<90?'Slow':wpm>170?'Fast':'Moderate';
-   saveRecord({module:'Speaking',title:file.files[0].name,score:match?.score??null,transcript:r.text,duration:r.duration,wordsPerMinute:wpm,pace,source:'local-whisper'});
-   resultBox(root,'Speaking evaluation','<p><b>Transcript</b></p><pre style="white-space:pre-wrap">'+esc(r.text)+'</pre><p><b>Duration:</b> '+r.duration.toFixed(1)+' sec &nbsp; <b>Words:</b> '+words+' &nbsp; <b>Speaking pace:</b> '+wpm+' WPM ('+pace+')</p>'+(match?'<p><b>Match with target:</b> '+match.score+'%</p>':'')+'<p class="mu">This local version measures transcript, pace and duration. It does not claim phoneme-level pronunciation, accent or confidence scoring.</p>');
-   status(msg,'Recording processed locally and saved.');
-  }catch(e){status(msg,'Could not process this recording: '+e.message,true)}finally{run.disabled=false}
+  if(!file.files[0]){status(msg,'Choose an audio file first.',true);return}
+  run.disabled=true;
+  try{
+   const r=await transcribe(file.files[0],msg),tokens=r.text.toLowerCase().match(/[a-z']+/g)||[],words=tokens.length;
+   if(words<2)throw new Error('Only '+words+' recognisable word(s) were detected. Please upload a clearer, longer recording.');
+   const wpm=r.duration?Math.round(words/(r.duration/60)):0,fillers=tokens.filter(w=>['um','uh','erm','ah','like','basically','actually'].includes(w)).length;
+   const match=target.value.trim()?scoreText(target.value,r.text):null,paceLabel=wpm<90?'Slow':wpm>170?'Fast':'Moderate';
+   const paceScore=Math.max(0,100-Math.abs(wpm-135)*1.15),pauseScore=Math.max(0,100-r.silenceRatio*100*1.35),fillerRate=fillers/words*100,fillerScore=Math.max(0,100-fillerRate*12);
+   const deliveryScore=Math.round(paceScore*.4+pauseScore*.35+fillerScore*.25),overall=match?Math.round(match.score*.4+deliveryScore*.6):deliveryScore;
+   const feedback=[];
+   feedback.push(wpm<90?'Try speaking a little faster while keeping words clear.':wpm>170?'Slow down slightly and finish each phrase clearly.':'Your speaking pace is within a practical practice range.');
+   feedback.push(r.silenceRatio>.35?'There are substantial low-energy pauses. Practise connecting ideas in complete phrases.':'Pause level is within a workable range. Use pauses deliberately between ideas.');
+   feedback.push(fillers?'Reduce filler words such as “um”, “uh” and “like”.':'No frequent filler words were detected in the transcript.');
+   if(match)feedback.push(match.score<80?'Practise staying closer to the given passage or prompt.':'Your transcript is closely aligned with the supplied target.');
+   saveRecord({module:'Speaking',title:file.files[0].name,score:overall,transcript:r.text,duration:r.duration,wordsPerMinute:wpm,pace:paceLabel,silenceRatio:r.silenceRatio,fillerCount:fillers,targetMatch:match?.score??null,source:'local-whisper-delivery-rubric'});
+   resultBox(root,'Speaking evaluation','<p><b>Practice score: '+overall+'/100</b></p><p><b>Transcript</b></p><pre style="white-space:pre-wrap">'+esc(r.text)+'</pre><p><b>Duration:</b> '+r.duration.toFixed(1)+' sec &nbsp; <b>Words:</b> '+words+' &nbsp; <b>Pace:</b> '+wpm+' WPM ('+paceLabel+')</p><p><b>Low-energy / pause ratio:</b> '+Math.round(r.silenceRatio*100)+'% &nbsp; <b>Longest detected low-energy stretch:</b> '+r.longestSilence.toFixed(1)+' sec &nbsp; <b>Filler words:</b> '+fillers+'</p>'+(match?'<p><b>Target transcript similarity:</b> '+match.score+'%</p>':'<p class="mu">No target passage was supplied, so passage accuracy was not included in the score.</p>')+'<h4>Improvement feedback</h4><ul>'+feedback.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="mu">This is a local practice estimate based on transcript and audio activity. It cannot reliably score phoneme-level pronunciation, accent or confidence. Background noise can affect pause detection.</p>');
+   status(msg,'Speaking evaluation completed and saved to Local history and Results.');
+  }catch(e){status(msg,'Speaking evaluation failed: '+e.message,true)}
+  finally{run.disabled=false}
  });
- root.append(field('Audio / video recording',file),field('Expected passage / speaking prompt (optional)',target),el('div',{class:'tools'},[run]),msg);
+ root.append(field('Audio recording (MP3 or WAV recommended)',file),field('Expected passage / speaking prompt (optional)',target),el('div',{class:'tools'},[run]),msg);
 }
 function aptitude(root){
  const type=el('select');[['numeric','Numerical answer'],['mcq','Multiple-choice answer'],['text','Short written answer']].forEach(([v,l])=>type.add(el('option',{value:v,text:l})));
