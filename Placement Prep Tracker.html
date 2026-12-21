@@ -257,6 +257,7 @@ input,select,textarea{
 
 <div id="ov" class="ov" hidden></div>
 <script>
+const SMP=null; // External ChatGPT/Claude evaluators are disabled.
 const R=['','1','2','3','4','5'],ST=['Not started','In progress','Completed'],PR=['Low','Medium','High'];
 const S=[
 {id:'apt',name:'Aptitude',ic:'🧮',m:'accuracy',f:[['topic','Topic','t'],['sub','Subtopic','t'],['diff','Difficulty','s',['Easy','Medium','Hard']],['concepts','Concepts completed','t'],['att','Questions attempted','n'],['cor','Questions correct','n'],['accuracy','Accuracy %','c'],['time','Time taken (min)','n'],['weak','Weak areas','t'],['next','Next practice date','d']]},
