@@ -937,6 +937,61 @@ function sequentialVersant(title,items,skill,activity,mode='text'){
  draw();w._cleanup=()=>{cleanStop();if(recordUrl)URL.revokeObjectURL(recordUrl);if('speechSynthesis'in window)speechSynthesis.cancel()};return w;
 }
 
+/* Weekly original Versant practice batch. Keep these keys aligned with the hub's counts and runners. */
+BK.ver.read.push(
+'During a campus placement drive, students may attend several interviews in one day. Keeping documents organised and checking the schedule in advance can reduce unnecessary stress. Candidates should listen carefully to each question, answer honestly and thank the panel before leaving.',
+'A company may use data to understand customer behaviour and improve its services. Before making a decision, analysts should check whether the information is accurate and complete. They should also explain the limits of their findings so that managers do not draw conclusions that the data cannot support.',
+'Many graduates begin their careers in roles that are different from the subjects they studied. Curiosity and a willingness to learn can help them adjust. By asking questions, observing experienced colleagues and practising new skills, they can gradually become confident contributors.',
+'An effective supply chain connects suppliers, manufacturers, warehouses and customers. A delay at one stage can affect the entire process. Businesses therefore monitor inventory, share timely information and prepare alternatives for important materials.',
+'When a team receives a difficult assignment, it helps to divide the work into manageable tasks. Each member should understand the expected result and the deadline. Regular updates allow the group to identify problems early and make changes before the final submission.',
+'Digital banking has made routine financial services more convenient for many people. Users can transfer money and review transactions from their phones. They should still protect their login details, use trusted networks and contact the bank through official channels if something looks unusual.'
+);
+BK.ver.repeat.push(
+'The placement coordinator shared the interview schedule with all registered students.',
+'Please compare the two proposals before making a final recommendation.',
+'Our operations team is checking the reason for the unexpected delivery delay.',
+'The candidate explained the project clearly and answered every follow-up question.',
+'We should record the meeting decisions and assign each action to a team member.',
+'The company plans to introduce a training programme for new employees.'
+);
+BK.ver.shortAnswers.push(
+'Which document usually summarises a candidate’s education and work experience?',
+'What should you do after receiving constructive feedback from a manager?',
+'Why do companies prepare a budget before starting a project?',
+'Who normally coordinates the activities of a project team?',
+'What information should you check before joining an online interview?',
+'How can a student demonstrate responsibility during an internship?'
+);
+BK.ver.sentenceBuilds.push(
+'the / candidate / arrived / interview / early / for / the',
+'our / team / analysed / customer / survey / results',
+'please / attach / the / invoice / to / email / your',
+'the / company / introduced / a / new / training / programme',
+'good / planning / helps / teams / meet / deadlines',
+'customers / expect / accurate / information / about / products'
+);
+BK.ver.stories.push(
+'A final-year student was asked to prepare a short market survey for a college project. At first, very few people responded to the online form. The student spoke with the faculty guide and decided to ask classmates to share the survey with different groups. More responses arrived, and the student checked the data for incomplete entries. The team then presented its findings with a clear chart and practical recommendations.',
+'A new employee noticed that the weekly team report contained different figures for the same order. Rather than changing the numbers without checking, she reviewed the source records and spoke with the sales and accounts teams. They discovered that one update had not been included in the shared sheet. The report was corrected, and the teams agreed on a common update process for the future.',
+'A college placement cell arranged a mock interview day for students. One interviewer was delayed, so the student volunteers informed the waiting candidates and adjusted the room schedule. They also checked that each panel had the required resumes and feedback forms. The sessions continued with only a small delay, and the coordinator thanked the volunteers for communicating calmly.',
+'A small manufacturer wanted to reduce the time spent searching for materials in its store room. The supervisor asked workers to identify frequently used items and label the shelves clearly. The team also updated the stock register at the end of each shift. After a few weeks, workers could locate materials more quickly and the number of missing entries had fallen.'
+);
+BK.ver.topics.push(
+'Describe a time when you had to learn a new tool or process quickly. How did you approach it?',
+'Should employers consider a candidate’s attitude as well as technical knowledge? Explain your view.',
+'What steps would you take to understand a company before attending its placement interview?',
+'Describe how you would handle a disagreement with a teammate close to a project deadline.',
+'How can a business use customer complaints to improve its products or services?',
+'Do you think practical projects should carry more weight than written exams in college? Why?',
+'What would you do during your first month in a role to understand your responsibilities?',
+'Explain one way technology can improve transparency in business operations.',
+'Describe a situation where you had to communicate difficult information politely.',
+'Should companies encourage employees to move between departments to gain experience?',
+'What makes a good mentor for a fresher entering the workplace?',
+'How would you balance accuracy and speed when completing an important task?'
+);
+
+
 function versantHub(V,root){
  const hub=document.createElement('div'),active=document.createElement('div');
  const sets=[
