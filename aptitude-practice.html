@@ -57,279 +57,58 @@ button:disabled{opacity:.42}
 </style></head><body>
 <header class="top"><b>Placement Prep Tracker</b><div class="small" style="opacity:.8">Aptitude · Independent chapter practice</div></header>
 <main class="wrap"><section id="home"><div class="card"><h1>Chapter-wise Aptitude Practice</h1><p class="muted">50 original practice questions per chapter. These questions are separate from the Ace Quant PDF and are not copied from it.</p><div class="row"><span class="pill">16 chapters</span><span class="pill">800 questions total</span><span class="pill">5 difficulty levels</span></div></div><div class="chaptergrid" id="chapters"></div></section>
-<section id="practice" hidden><div class="row"><button id="back">← All chapters</button><span class="pill" id="level"></span><span class="pill" id="count"></span></div><div class="card"><div class="muted small" id="chapterName"></div><div class="progress"><i id="bar" style="width:0%"></i></div><div class="row" style="justify-content:space-between;margin:14px 0"><b id="timerLabel">Time left for this question</b><b id="timer" class="pill" style="font-size:16px">01:00</b></div><h2 id="question"></h2><div class="opts" id="options"></div><div id="feedback"></div><div class="row"><button id="next" class="primary" disabled>Next question</button><button id="skip">Skip question</button><button id="restart">Restart chapter</button></div></div></section></main>
+<section id="practice" hidden><div class="row"><button id="back">← All chapters</button><span class="pill" id="level"></span><span class="pill" id="count"></span></div><div class="card"><div class="muted small" id="chapterName"></div><div class="progress"><i id="bar" style="width:0%"></i></div><div class="row" style="justify-content:space-between;margin:14px 0"><b id="timerLabel">Time left for this question</b><b id="timer" class="pill" style="font-size:16px">01:00</b></div><h2 id="question"></h2><div class="opts" id="options"></div><div id="feedback"></div><div class="row"><button id="next" class="primary" disabled>Next question</button><button id="skip">Skip question</button><button id="restart">Restart chapter</button></div></div>
+<div class="card" id="aptCalculator" aria-label="Aptitude practice calculator">
+ <div class="row" style="justify-content:space-between;align-items:center"><div><h3 style="margin:0">🧮 Practice Calculator</h3><div class="muted small">Basic arithmetic, brackets, percentage and square root</div></div><span class="pill">Calculator</span></div>
+ <label class="small muted" for="calcDisplay">Expression</label>
+ <input id="calcDisplay" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Calculator expression" placeholder="Enter an expression" style="display:block;width:100%;margin:8px 0;padding:13px;border:1px solid #b9c6dc;border-radius:10px;background:rgba(255,255,255,.9);color:#152238;font:600 22px/1.3 ui-monospace,monospace;text-align:right">
+ <div class="row" style="justify-content:space-between;margin:0 0 8px"><span id="calcStatus" class="muted small" aria-live="polite">Ready</span><button type="button" id="calcClear">Clear</button></div>
+ <div class="calc-grid">
+  <button type="button" data-calc="(">(</button><button type="button" data-calc=")">)</button><button type="button" data-calc="%">%</button><button type="button" id="calcBack">⌫</button>
+  <button type="button" data-calc="7">7</button><button type="button" data-calc="8">8</button><button type="button" data-calc="9">9</button><button type="button" data-calc="/">÷</button>
+  <button type="button" data-calc="4">4</button><button type="button" data-calc="5">5</button><button type="button" data-calc="6">6</button><button type="button" data-calc="*">×</button>
+  <button type="button" data-calc="1">1</button><button type="button" data-calc="2">2</button><button type="button" data-calc="3">3</button><button type="button" data-calc="-">−</button>
+  <button type="button" data-calc="0">0</button><button type="button" data-calc=".">.</button><button type="button" id="calcSqrt">√</button><button type="button" data-calc="+">+</button>
+  <button type="button" id="calcSquare">x²</button><button type="button" id="calcReciprocal">1/x</button><button type="button" id="calcSign">±</button><button type="button" id="calcEquals" class="primary">=</button>
+ </div>
+</div>
+</section></main>
+<style>
+.calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.calc-grid button{min-height:44px;font-weight:650;background:rgba(255,255,255,.88);color:#17243a;border:1px solid rgba(92,111,170,.28);box-shadow:0 2px 7px rgba(35,48,80,.06)}
+.calc-grid button:active{transform:scale(.97)}
+.calc-grid button.primary{background:#155eef;color:#fff;border-color:#155eef}
+#aptCalculator{margin-top:12px}
+@media(min-width:850px){#aptCalculator{max-width:520px}}
+</style>
 <script>
-const chapters=[
-['01','Number System, Simplification and Approximation'],['02','Ratio & Proportion and Partnership'],['03','Percentage'],['04','Profit and Loss'],['05','Simple Interest and Compound Interest'],['06','Average and Ages'],['07','Time and Work & Pipe and Cistern'],['08','Speed, Time and Distance'],['09','Boat and Stream'],['10','Mixture & Alligation'],['11','Mensuration'],['12','Permutation, Combination and Probability'],['13','Number Series'],['14','Inequality'],['15','Data Interpretation'],['16','Data Sufficiency']];
-const $=id=>document.getElementById(id);
-const fmt=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(2)));
-function make(prompt,answer,explain,level,unit='') {
- const a=Number(answer), step=Math.max(1,Math.ceil(Math.abs(a)*.08));
- let raw=[a,a+step,a-step,a+2*step].map(x=>Number(x.toFixed(2)));
- if(new Set(raw).size<4)raw=[a,a+1,a+2,a+3];
- const shift=(level*3+prompt.length)%4, opts=raw.slice(shift).concat(raw.slice(0,shift));
- const correct=opts.findIndex(x=>x===a);
- return {prompt,options:opts.map(x=>fmt(x)+(unit||'')),correct,explain,level};
+const calcDisplay=$('calcDisplay'),calcStatus=$('calcStatus');
+function calcAppend(value){calcDisplay.value+=value;calcStatus.textContent='Ready';calcDisplay.focus()}
+function calcParse(source){
+ const tokens=source.match(/\d*\.?\d+(?:e[+-]?\d+)?|[()+\-*/%]/gi);
+ if(!tokens||tokens.join('')!==source.replace(/\s+/g,''))throw new Error('Use numbers and + − × ÷ brackets or % only.');
+ let i=0;
+ const peek=()=>tokens[i],take=()=>tokens[i++];
+ function primary(){
+  if(peek()==='+'){take();return primary()}
+  if(peek()==='-'){take();return -primary()}
+  if(peek()==='('){take();const v=expression();if(take()!==')')throw new Error('Missing closing bracket.');return v}
+  const t=take();if(t==null||!/^(\d*\.?\d+)(e[+-]?\d+)?$/i.test(t))throw new Error('Check the expression.');
+  let v=Number(t);while(peek()==='%'){take();v/=100}return v;
+ }
+ function term(){let v=primary();while(peek()==='*'||peek()==='/'){const op=take(),n=primary();if(op==='/'&&n===0)throw new Error('Cannot divide by zero.');v=op==='*'?v*n:v/n}return v}
+ function expression(){let v=term();while(peek()==='+'||peek()==='-'){const op=take(),n=term();v=op==='+'?v+n:v-n}return v}
+ const result=expression();if(i!==tokens.length)throw new Error('Check the expression.');if(!Number.isFinite(result))throw new Error('Result is outside the supported range.');return result;
 }
-function textQ(prompt,opts,correct,explain,level){return {prompt,options:opts,correct,explain,level}}
-function build(ch,i){
- const L=Math.floor(i/10)+1,k=i%10,n=L*2+k+3;
- switch(ch){
- case '01': {
-  const a=12+L*6+k*2,b=18+L*4+k*3;
-  const gcd=(x,y)=>y?gcd(y,x%y):x;
-  const h=gcd(a,b),l=a*b/h;
-  const data=[
-   ()=>make('Find the HCF of '+a+' and '+b+'.',h,'The greatest common divisor of the two numbers is '+h+'.',L),
-   ()=>make('Find the LCM of '+(a/h)+' and '+(b/h)+'.',(a/h)*(b/h),'For coprime reduced factors, multiply them: '+(a/h)+' × '+(b/h)+'.',L),
-   ()=>make('What is the remainder when '+(a*7+L)+' is divided by '+a+'.',(L),'Subtract 7 × '+a+'; the remainder is '+L+'.',L),
-   ()=>make('Evaluate '+(n* n)+' ÷ '+n+' + '+(L+4)+'.',n+L+4,'Apply division before addition: '+n+' + '+(L+4)+'.',L),
-   ()=>make('If a number is divisible by 9, which digit x makes '+(2000+L*100+k*10)+'x divisible by 9?',(9-((2+L+k)%9))%9,'The digit sum must be a multiple of 9.',L),
-   ()=>make('Find the value of ('+n+' + '+(n+2)+')² − ('+n+' − '+(n+2)+')².',4*n*(n+2),'Use (a+b)²−(a−b)² = 4ab.',L),
-   ()=>make('Find the smallest number divisible by '+(6+L)+' and '+(8+k)+'.',((6+L)*(8+k))/((gcd(6+L,8+k))), 'LCM = product ÷ HCF.',L),
-   ()=>make('What is the unit digit of '+(7+n)+' raised to the power '+(4+L)+'.',Math.pow(7+n,4+L)%10,'Use the repeating cycle of unit digits.',L),
-   ()=>make('A number leaves remainder '+L+' when divided by '+(L+3)+'. What is the least such positive number?',L,'The least positive number with that remainder is the remainder itself.',L),
-   ()=>make('Simplify '+(n*3)+' × '+(n*2)+' ÷ '+n+'.',6*n,'Multiply, then divide by the common factor.',L)
-  ];return data[k]();
- }
- case '02': {
-  const p=L+k+2,q=L+2*k+3,total=(p+q)*(10+L);
-  const data=[
-   ()=>make('Divide ₹'+total+' in the ratio '+p+':'+q+'. Find the smaller share.',total*p/(p+q),'Total parts = '+(p+q)+'. Smaller share = total × '+p+'/'+(p+q)+'.',L,''),
-   ()=>textQ('If A:B = '+p+':'+q+' and B:C = '+q+':'+(q+2)+', find A:C.',[p+':'+(q+2),(p+q)+':'+(q+2),'1:1',q+':'+p],0,'The B terms already match, so A:C = '+p+':'+(q+2)+'.',L),
-   ()=>make('A and B invest ₹'+(p*1000)+' and ₹'+(q*1000)+' for equal time. Divide ₹'+total+' profit. Find A’s share.',total*p/(p+q),'Equal time means profit ratio equals capital ratio '+p+':'+q+'.',L),
-   ()=>make('If '+p+' pens cost ₹'+(p*12)+', what is the cost of '+(p+q)+' pens at the same rate?',(p+q)*12,'Unit price = ₹12; multiply by the required quantity.',L),
-   ()=>make('Find x if '+p+':'+q+' = x:'+(q*2)+'.',p*2,'Cross multiply: x = '+p+' × 2.',L),
-   ()=>make('A sum is divided in the ratio '+p+':'+q+'. If the larger share is ₹'+(q*100)+', find the total.',(p+q)*100,'One part is ₹100; total parts = '+(p+q)+'.',L),
-   ()=>textQ('A partner invests ₹'+(p*1000)+' for 12 months and another ₹'+(q*1000)+' for 6 months. Find their profit ratio.',[p*2+':'+q,p+':'+(q*2),p+':'+q,q+':'+(p*2)],0,'Capital × time gives '+(p*12)+':'+(q*6)+', which simplifies to '+(p*2)+':'+q+'.',L),
-   ()=>make('If 4:x = '+p+':'+q+', find x.',4*q/p,'Cross multiply: 4q = px.',L),
-   ()=>make('The ratio of two numbers is '+p+':'+q+' and their sum is '+total+'. Find the larger number.',total*q/(p+q),'Larger share = total × '+q+'/'+(p+q)+'.',L),
-   ()=>make('A:B = '+p+':'+q+'. If A increases by '+(L*10)+' while B stays fixed, what is the new difference when A was '+(p*10)+' and B was '+(q*10)+'.',p*10+L*10-q*10,'New A = old A + increase; subtract B.',L)
-  ];return data[k]();
- }
- case '03': {
-  const base=100+L*50+k*20,per=5+L*3+k;
-  const data=[
-   ()=>make(per+'% of '+base+' is:',base*per/100,'Multiply '+base+' by '+per+'/100.',L),
-   ()=>make('A value of '+base+' increases by '+per+'%. Find the new value.',base*(1+per/100),'New value = original × (1 + rate/100).',L),
-   ()=>make('A value of '+base+' decreases by '+per+'%. Find the reduced value.',base*(1-per/100),'Reduced value = original × (1 − rate/100).',L),
-   ()=>make('After a '+per+'% increase, a salary becomes ₹'+fmt(base*(1+per/100))+'. Find the original salary.',base,'Original = final ÷ (1 + rate/100).',L),
-   ()=>make('A price rises by '+per+'% and then falls by '+per+'%. Find net percentage change.',per*per/100,'Equal rise and fall gives a net loss of r²/100%.',L,'% loss'),
-   ()=>make('If '+base+' is '+per+'% of a number, find the number.',base*100/per,'Number = part × 100 ÷ percentage.',L),
-   ()=>make('A population of '+base+' grows by '+per+'% annually. Find population after 2 years.',base*Math.pow(1+per/100,2),'Apply compound growth: P(1+r/100)².',L),
-   ()=>make('A student scores '+base+' out of '+(base+100)+'. Find the percentage.',base*100/(base+100),'Percentage = obtained ÷ total × 100.',L,'%'),
-   ()=>make('A is '+per+'% more than B. If B = '+base+', find A.',base*(1+per/100),'A = B × (1 + rate/100).',L),
-   ()=>make('A is '+per+'% less than B. If B = '+base+', find A.',base*(1-per/100),'A = B × (1 − rate/100).',L)
-  ];return data[k]();
- }
- case '04': {
-  const cp=200+L*100+k*50,rate=5+L*3+k*2,sp=cp*(1+rate/100);
-  const data=[
-   ()=>make('An item costs ₹'+cp+' and is sold at '+rate+'% profit. Find selling price.',sp,'SP = CP × (1 + profit%/100).',L,''),
-   ()=>make('An item costs ₹'+cp+' and is sold at '+rate+'% loss. Find selling price.',cp*(1-rate/100),'SP = CP × (1 − loss%/100).',L),
-   ()=>make('An item is sold for ₹'+fmt(sp)+' at '+rate+'% profit. Find cost price.',cp,'CP = SP ÷ (1 + profit%/100).',L),
-   ()=>make('Marked price is ₹'+cp+' and discount is '+rate+'%. Find selling price.',cp*(1-rate/100),'SP = MP × (1 − discount/100).',L),
-   ()=>make('A shopkeeper marks an item '+rate+'% above ₹'+cp+' and gives no discount. Find SP.',sp,'Marked-up price = CP × (1 + markup%).',L),
-   ()=>make('Two successive discounts of '+rate+'% and 10% are equivalent to what single discount?',100*(1-(1-rate/100)*.9),'Multiply the retained-price factors, then subtract from 100%.',L,'%'),
-   ()=>make('A trader gains ₹'+(cp*rate/100)+' on an item costing ₹'+cp+'. Find gain percentage.',rate,'Gain% = gain ÷ cost price × 100.',L,'%'),
-   ()=>make('An item sold at '+rate+'% loss fetches ₹'+fmt(cp*(1-rate/100))+'. Find cost price.',cp,'CP = SP ÷ (1 − loss%).',L),
-   ()=>make('A seller gives '+rate+'% discount on ₹'+cp+'. Find discount amount.',cp*rate/100,'Discount = marked price × rate/100.',L),
-   ()=>make('A trader sells two items for ₹'+cp+' each, one at '+rate+'% gain and one at '+rate+'% loss. Find the overall loss percentage.',rate*rate/100,'For equal selling prices with equal gain and loss rates, net loss% = rate²/100.',L,'% loss')
-  ];return data[k]();
- }
- case '05': {
-  const P=1000+L*500+k*250,r=4+L*2+k,t=1+L;
-  const data=[
-   ()=>make('Find simple interest on ₹'+P+' at '+r+'% p.a. for '+t+' years.',P*r*t/100,'SI = P × R × T / 100.',L),
-   ()=>make('Find amount on ₹'+P+' at '+r+'% simple interest for '+t+' years.',P*(1+r*t/100),'Amount = principal + simple interest.',L),
-   ()=>make('Find compound interest on ₹'+P+' at '+r+'% p.a. for 2 years, compounded annually.',P*Math.pow(1+r/100,2)-P,'CI = P[(1+r/100)² − 1].',L),
-   ()=>make('Find the principal if SI is ₹'+(P*r*t/100)+' at '+r+'% for '+t+' years.',P,'P = SI × 100 ÷ (R × T).',L),
-   ()=>make('At '+r+'% simple interest, how long will ₹'+P+' earn ₹'+(P*r*2/100)+' interest?',2,'T = SI × 100 ÷ (P × R).',L,' years'),
-   ()=>make('Find the rate if ₹'+P+' earns SI ₹'+(P*5*t/100)+' in '+t+' years.',5,'R = SI × 100 ÷ (P × T).',L,'%'),
-   ()=>make('Find the difference between CI and SI on ₹'+P+' at '+r+'% for 2 years.',P*Math.pow(r/100,2),'For 2 years, CI − SI = P(r/100)².',L),
-   ()=>make('A sum doubles in '+(100/r)+' years at simple interest. Find rate % p.a.',100/(100/r),'If it doubles, SI equals principal; rate = 100/time.',L,'%'),
-   ()=>make('Find amount on ₹'+P+' at '+r+'% compound interest for 1 year.',P*(1+r/100),'One-year compound amount = P(1+r/100).',L),
-   ()=>make('₹'+P+' is invested at '+r+'% simple interest. Find interest for 9 months.',P*r*.75/100,'Nine months = 0.75 year; use SI formula.',L)
-  ];return data[k]();
- }
- case '06': {
-  const a=18+L+k,b=22+2*L+k,avg=(a+b)/2;
-  const data=[
-   ()=>make('Find the average of '+a+', '+b+', '+(a+4)+', and '+(b+4)+'.',avg+2,'Add all four values and divide by 4.',L),
-   ()=>make('The average age of '+(3+L)+' people is '+(20+k)+'. Find their total age.',(3+L)*(20+k),'Total = average × number of people.',L),
-   ()=>make('The average of 5 numbers is '+a+'. If a sixth number '+b+' is added, find the new average.',(5*a+b)/6,'New average = (5 × old average + new value) ÷ 6.',L),
-   ()=>make('A person is '+a+' years old and another is '+b+'. Find their average age.',avg,'Average = sum of ages ÷ 2.',L),
-   ()=>make('A father is '+(3+L)+' times his child’s age. Their total age is '+((3+L+1)*(10+k))+'. Find child’s age.',10+k,'Let child age be x; total = (3+L)x + x.',L),
-   ()=>make('The average of '+(4+L)+' numbers is '+a+'. If one number is removed, the average of the rest is '+(a-1)+'. Find the removed number.',(4+L)*a-(3+L)*(a-1),'Removed value = original total − remaining total.',L),
-   ()=>make('The average age of a group of '+(5+L)+' people is '+a+'. A person aged '+b+' joins. Find the new average.',((5+L)*a+b)/(6+L),'Add the new age to the group total and divide by the new count.',L),
-   ()=>make('A mother is '+(2+L)+' times her child’s age. If the child is '+(8+k)+' years old, find mother’s age.',(2+L)*(8+k),'Multiply child age by the stated ratio.',L),
-   ()=>make('The average of 10 values is '+a+'. Each value is increased by '+L+'. Find the new average.',a+L,'Adding the same amount to every value increases the average by that amount.',L),
-   ()=>make('The present ages of A and B are in ratio '+(2+L)+':'+(3+L)+'. Their total age is '+((5+2*L)*4)+'. Find A’s age.',(2+L)*4,'Total ratio parts = 5 + 2L; one part = 4.',L)
-  ];return data[k]();
- }
- case '07': {
-  const A=6+L+k,B=8+L+Math.floor(k/2),rate=1/A+1/B;
-  const data=[
-   ()=>make('A completes a job in '+A+' days and B in '+B+' days. How many days together?',1/rate,'Combined rate = 1/A + 1/B; time is the reciprocal.',L,' days'),
-   ()=>make(''+(8+L)+' workers finish a job in '+(12+k)+' days. How many worker-days are required?',(8+L)*(12+k),'Worker-days = workers × days.',L),
-   ()=>make('If '+(8+L)+' workers finish in '+(12+k)+' days, how many days will '+(12+L)+' workers take?',(8+L)*(12+k)/(12+L),'Work is constant: workers × days.',L,' days'),
-   ()=>make('A pipe fills a tank in '+A+' hours and another in '+B+' hours. Find time together.',1/rate,'Add the filling rates and take the reciprocal.',L,' hours'),
-   ()=>make('A pipe fills a tank in '+A+' hours while a drain empties it in '+B+' hours, with B greater than A. Find net fill time.',1/(1/A-1/B),'Net rate = filling rate − emptying rate.',L,' hours'),
-   ()=>make('A can do a job in '+A+' days. What fraction of work is completed in '+L+' days?',L/A,'Daily work = 1/A; multiply by days.',L),
-   ()=>make('A is twice as efficient as B. If B takes '+(A*2)+' days, how long does A take?',A,'Time is inversely proportional to efficiency.',L,' days'),
-   ()=>make(''+(A+B)+' workers finish work in '+(10+L)+' days. How many days will half as many workers take?',(10+L)*2,'Half the workers require twice the time.',L,' days'),
-   ()=>make('A and B together complete a job in '+(A*B/(A+B)).toFixed(2)+' days. If A alone takes '+A+' days, find B’s time.',B,'Use 1/B = 1/together − 1/A.',L,' days'),
-   ()=>make('A pipe fills '+(20+L*5)+'% of a tank in '+(2+L)+' hours. Find time to fill the full tank.',(2+L)*100/(20+L*5),'Time is proportional to the fraction filled.',L,' hours')
-  ];return data[k]();
- }
- case '08': {
-  const s=30+L*10+k*5,t=2+L;
-  const data=[
-   ()=>make('A vehicle covers '+s+' km in '+t+' hours. Find its speed.',s/t,'Speed = distance ÷ time.',L,' km/h'),
-   ()=>make('Convert '+s+' km/h into m/s.',s*5/18,'Multiply km/h by 5/18.',L,' m/s'),
-   ()=>make('A person travels '+s+' km at '+(20+L*5)+' km/h. Find time taken.',s/(20+L*5),'Time = distance ÷ speed.',L,' hours'),
-   ()=>make('A train '+(100+L*20)+' m long crosses a pole in '+t+' seconds. Find speed.',(100+L*20)/t,'Speed = train length ÷ crossing time.',L,' m/s'),
-   ()=>make('A car travels equal distances at '+(30+L*5)+' and '+(50+L*5)+' km/h. Find average speed.',2*(30+L*5)*(50+L*5)/(80+10*L),'For equal distances, average speed = 2uv/(u+v).',L,' km/h'),
-   ()=>make('Two vehicles move in opposite directions at '+s+' and '+(s/2)+' km/h. Find relative speed.',s*1.5,'Opposite direction speeds are added.',L,' km/h'),
-   ()=>make('A vehicle covers '+s+' km in '+t+' hours. How far will it travel in '+(t+2)+' hours at the same speed?',s/t*(t+2),'Distance = speed × time.',L,' km'),
-   ()=>make('A train of length '+(120+L*30)+' m crosses a '+(180+L*20)+' m platform in '+t+' seconds. Find speed.',(300+L*50)/t,'Total distance = train length + platform length.',L,' m/s'),
-   ()=>make('A person walks at '+(4+L)+' km/h for '+(2+L)+' hours. Find distance.',(4+L)*(2+L),'Distance = speed × time.',L,' km'),
-   ()=>make('A journey takes '+(4+L)+' hours at '+(40+L*5)+' km/h. Find distance.',(4+L)*(40+L*5),'Distance = speed × time.',L,' km')
-  ];return data[k]();
- }
- case '09': {
-  const boat=10+L*2+k,stream=2+L;
-  const data=[
-   ()=>make('A boat’s speed in still water is '+boat+' km/h and stream speed is '+stream+' km/h. Find downstream speed.',boat+stream,'Downstream speed = boat + stream.',L,' km/h'),
-   ()=>make('A boat’s speed in still water is '+boat+' km/h and stream speed is '+stream+' km/h. Find upstream speed.',boat-stream,'Upstream speed = boat − stream.',L,' km/h'),
-   ()=>make('Downstream speed is '+(boat+stream)+' km/h and upstream speed is '+(boat-stream)+' km/h. Find still-water speed.',boat,'Still-water speed = (downstream + upstream)/2.',L,' km/h'),
-   ()=>make('Downstream speed is '+(boat+stream)+' and upstream speed is '+(boat-stream)+'. Find stream speed.',stream,'Stream speed = (downstream − upstream)/2.',L,' km/h'),
-   ()=>make('A boat travels '+(boat+stream)*2+' km downstream at '+(boat+stream)+' km/h. Find time.',2,'Time = distance ÷ speed.',L,' hours'),
-   ()=>make('A boat travels '+(boat-stream)*3+' km upstream at '+(boat-stream)+' km/h. Find time.',3,'Time = distance ÷ speed.',L,' hours'),
-   ()=>make('A boat covers '+(boat+stream)*4+' km downstream. Find time.',4,'Time = distance ÷ downstream speed.',L,' hours'),
-   ()=>make('A boat covers '+(boat-stream)*5+' km upstream. Find time.',5,'Time = distance ÷ upstream speed.',L,' hours'),
-   ()=>make('If downstream speed is '+(boat+stream)+' and stream speed is '+stream+', find still-water speed.',boat,'Still-water speed = downstream − stream.',L,' km/h'),
-   ()=>make('A boat’s still-water speed is '+boat+'. It travels '+(boat+stream)+' km downstream in 1 hour. Find stream speed.',stream,'Downstream speed minus still-water speed.',L,' km/h')
-  ];return data[k]();
- }
- case '10': {
-  const q1=20+L*5+k*2,q2=40+L*5+k*3,vol=10+L*5;
-  const data=[
-   ()=>textQ('A mixture contains '+q1+' L milk and '+q2+' L water. Find milk:water ratio.',[q1+':'+q2,q2+':'+q1,(q1+q2)+':'+q1,'1:1'],0,'Milk:water = '+q1+':'+q2+'. Reduce by the common factor if possible.',L),
-   ()=>make('A '+vol+' L solution is '+(30+L*5)+'% acid. Find acid quantity.',vol*(30+L*5)/100,'Acid = total volume × concentration/100.',L,' L'),
-   ()=>make('How much water must be added to '+vol+' L of '+(40+L*5)+'% solution to make it '+(20+L*5)+'%?',vol*((40+L*5)/(20+L*5)-1),'Solute remains constant: initial concentration × initial volume = final concentration × final volume.',L,' L'),
-   ()=>make('Mix equal quantities of '+q1+'% and '+q2+'% solutions. Find final concentration.',(q1+q2)/2,'Equal quantities give the arithmetic mean concentration.',L,'%'),
-   ()=>textQ('In what ratio should '+q1+'% and '+q2+'% solutions be mixed to obtain '+((q1+q2)/2)+'%?',[ '1:1','1:2','2:1','3:2'],0,'The target is exactly the mean of the two concentrations, so equal quantities are mixed.',L),
-   ()=>make('A 50 L mixture has milk:water = '+L+':'+(L+1)+'. Find milk quantity.',50*L/(2*L+1),'Milk quantity = total × milk parts / total parts.',L,' L'),
-   ()=>make('A container has '+vol+' L pure milk. '+L+' L is removed and replaced by water. How much milk remains?',vol-L,'Removed milk is replaced by water; remaining milk = original − removed.',L,' L'),
-   ()=>make('A '+vol+' L mixture is 60% milk. Find water quantity.',vol*.4,'Water is the remaining 40%.',L,' L'),
-   ()=>make('Mix '+q1+' kg at ₹'+(20+L)+' per kg with '+q2+' kg at ₹'+(30+L)+' per kg. Find average cost per kg.',(q1*(20+L)+q2*(30+L))/(q1+q2),'Weighted average = total cost ÷ total quantity.',L,' ₹/kg'),
-   ()=>make('A trader mixes '+q1+' kg rice at ₹'+(40+L)+' with '+q2+' kg at ₹'+(50+L)+'. Find total mixture cost.',q1*(40+L)+q2*(50+L),'Add the cost of both quantities.',L,' ₹')
-  ];return data[k]();
- }
- case '11': {
-  const r=3+L+k,side=4+L+k,h=5+L;
-  const data=[
-   ()=>make('Find the area of a rectangle of length '+(side+4)+' cm and breadth '+side+' cm.',(side+4)*side,'Area = length × breadth.',L,' cm²'),
-   ()=>make('Find the perimeter of a square with side '+side+' cm.',4*side,'Perimeter = 4 × side.',L,' cm'),
-   ()=>make('Find the area of a circle with radius '+r+' cm. Use π = 22/7.',22/7*r*r,'Area = πr².',L,' cm²'),
-   ()=>make('Find circumference of a circle with radius '+r+' cm. Use π = 22/7.',2*22/7*r,'Circumference = 2πr.',L,' cm'),
-   ()=>make('Find volume of a cuboid '+side+' × '+(side+2)+' × '+h+' cm.',side*(side+2)*h,'Volume = length × breadth × height.',L,' cm³'),
-   ()=>make('Find total surface area of a cube with side '+side+' cm.',6*side*side,'TSA of cube = 6a².',L,' cm²'),
-   ()=>make('Find volume of a cylinder with radius '+r+' cm and height '+h+' cm. Use π = 22/7.',22/7*r*r*h,'Volume = πr²h.',L,' cm³'),
-   ()=>make('A triangle has base '+(side*2)+' cm and height '+h+' cm. Find area.',side*h,'Area = ½ × base × height.',L,' cm²'),
-   ()=>make('Find diagonal of a rectangle with sides '+(side*3)+' cm and '+(side*4)+' cm.',side*5,'Use Pythagoras: diagonal = √(9a²+16a²)=5a.',L,' cm'),
-   ()=>make('Find the area of a trapezium with parallel sides '+side+' and '+(side+4)+' cm and height '+h+' cm.',(2*side+4)*h/2,'Area = ½ × sum of parallel sides × height.',L,' cm²')
-  ];return data[k]();
- }
- case '12': {
-  const n=5+L+k,r=2+Math.min(L,2);
-  const fact=x=>{let z=1;for(let j=2;j<=x;j++)z*=j;return z};
-  const comb=(x,y)=>fact(x)/(fact(y)*fact(x-y));
-  const data=[
-   ()=>make('How many ways can '+r+' people be selected from '+n+' people?',comb(n,r),'Use combinations: nCr = n!/[r!(n−r)!].',L),
-   ()=>make('How many arrangements can be made using '+n+' distinct books in a row?',fact(n),'Arrange n distinct objects in n! ways.',L),
-   ()=>make('How many 2-digit numbers can be formed from '+n+' distinct digits without repetition?',n*(n-1),'Tens place has n choices and units has n−1.',L),
-   ()=>make('A coin is tossed '+(2+L)+' times. Find the number of possible outcomes.',Math.pow(2,2+L),'Each toss has 2 outcomes; total = 2^n.',L),
-   ()=>make('A fair die is rolled. Find probability of getting a number greater than '+(2+(L%3))+'.',(6-(2+(L%3)))/6,'Favourable outcomes ÷ 6.',L),
-   ()=>make('Find the number of ways to arrange '+r+' selected objects from '+n+' distinct objects.',fact(n)/fact(n-r),'Use permutations: nPr = n!/(n−r)! .',L),
-   ()=>make('A bag has '+(3+L)+' red and '+(4+k)+' blue balls. Find probability of red.',(3+L)/(7+L+k),'Red balls ÷ total balls.',L),
-   ()=>make('How many diagonals does a polygon with '+n+' sides have?',n*(n-3)/2,'Diagonals = n(n−3)/2.',L),
-   ()=>make('Two coins are tossed. How many outcomes contain exactly one head?',2,'HT and TH are the two favourable outcomes.',L),
-   ()=>make('A card is drawn from a standard deck. Find probability of drawing an ace.',1/13,'There are 4 aces among 52 cards: 4/52 = 1/13.',L)
-  ];return data[k]();
- }
- case '13': {
-  const a=2+L+k, d=2+L, mult=2+(k%2);
-  const data=[
-   ()=>make('Find the next term: '+[a,a+d,a+2*d,a+3*d,a+4*d].join(', ')+', ?',a+5*d,'The series increases by a constant difference of '+d+'.',L),
-   ()=>make('Find the next term: '+[a,a*2,a*4,a*8,a*16].join(', ')+', ?',a*32,'Each term is multiplied by 2.',L),
-   ()=>make('Find the next term: '+[a,a+2,a+6,a+12,a+20].join(', ')+', ?',a+30,'Differences are 2, 4, 6, 8, 10.',L),
-   ()=>make('Find the next term: '+[a,a*a,(a+1)*(a+1),(a+2)*(a+2)].join(', ')+', ?', (a+3)*(a+3),'The terms are consecutive squares after the first term.',L),
-   ()=>make('Find the missing term: '+a+', '+(a+3)+', ?, '+(a+9)+', '+(a+12)+'.',a+6,'Add 3 at each step.',L),
-   ()=>make('Find the next term: '+[a,a*3,a*9,a*27].join(', ')+', ?',a*81,'Each term is multiplied by 3.',L),
-   ()=>make('Find the next term: '+[a,a+1,a+3,a+6,a+10].join(', ')+', ?',a+15,'Add consecutive integers: +1, +2, +3, +4, +5.',L),
-   ()=>make('Find the next term: '+[a,a*2+1,a*4+3,a*8+7].join(', ')+', ?',a*16+15,'Each term is doubled and then 1, 1, 1? Pattern: ×2 + 1.',L),
-   ()=>make('Find the next term: '+[a,a+2,a+6,a+14].join(', ')+', ?',a+30,'Differences double: +2, +4, +8, +16.',L),
-   ()=>make('Find the next term: '+[a,a*2,a*2+3,a*4+6].join(', ')+', ?',a*8+12,'Pattern alternates doubling and adding increasing multiples of 3.',L)
-  ];return data[k]();
- }
- case '14': {
-  const x=2+L+k,a=2+L,b=5+L+k;
-  const data=[
-   ()=>make('Solve: x + '+a+' = '+b+'. Find x.',b-a,'Subtract '+a+' from both sides.',L),
-   ()=>make('Solve: '+a+'x = '+(a*b)+'. Find x.',b,'Divide both sides by '+a+'.',L),
-   ()=>make('Solve: '+a+'x + '+b+' = '+(a*b+b)+'. Find x.',a,'Subtract '+b+' from both sides, then divide by '+a+'.',L),
-   ()=>make('If x > '+a+' and x < '+(a+5)+', how many integer values can x take?',4,'Integers strictly between the bounds are '+(a+1)+', '+(a+2)+', '+(a+3)+', '+(a+4)+'.',L),
-   ()=>make('Solve: '+(a+1)+'x − '+a+' = '+(a+1)+' × '+b+' − '+a+'. Find x.',b,'Add '+a+' and divide by '+(a+1)+'.',L),
-   ()=>make('If 3x > '+(a*6)+', what is the smallest integer x?',Math.floor(a*2)+1,'Divide by 3: x > '+(a*2)+'.',L),
-   ()=>make('Solve: '+a+'(x − 2) = '+(a*(b-2))+'. Find x.',b,'Divide by '+a+', then add 2.',L),
-   ()=>make('If x/ '+a+' = '+b+', find x.',a*b,'Multiply both sides by '+a+'.',L),
-   ()=>make('Solve: '+a+'x < '+(a*b)+'. Find the greatest integer x.',b-1,'Divide by positive '+a+': x < '+b+'.',L),
-   ()=>make('If x is an integer and '+a+' ≤ x ≤ '+(a+5)+', how many possible values are there?',6,'Count both endpoints: '+a+' through '+(a+5)+'.',L)
-  ];return data[k]();
- }
- case '15': {
-  const sales=[120+L*10+k*5,150+L*8+k*4,180+L*6+k*3,210+L*4+k*2];
-  const total=sales.reduce((x,y)=>x+y,0);
-  const data=[
-   ()=>make('A store records quarterly sales of '+sales.join(', ')+' units. Find total sales.',total,'Add all four quarters.',L,' units'),
-   ()=>make('Quarterly sales are '+sales.join(', ')+'. Find average quarterly sales.',total/4,'Average = total ÷ 4.',L,' units'),
-   ()=>make('Quarter 4 sales are '+sales[3]+' and Quarter 1 sales are '+sales[0]+'. Find the increase.',sales[3]-sales[0],'Increase = later value − earlier value.',L,' units'),
-   ()=>make('Quarterly sales are '+sales.join(', ')+'. Find Q2 as a percentage of annual sales.',sales[1]*100/total,'Q2 share = Q2 ÷ annual total × 100.',L,'%'),
-   ()=>make('Quarterly sales are '+sales.join(', ')+'. Find ratio of Q1 to Q3.',sales[0]/sales[2],'Divide Q1 by Q3; reduce the ratio.',L),
-   ()=>make('Quarterly sales are '+sales.join(', ')+'. Find the difference between highest and lowest.',Math.max(...sales)-Math.min(...sales),'Range = maximum − minimum.',L,' units'),
-   ()=>make('A company sold '+sales[0]+' units in Q1 and '+sales[1]+' in Q2. Find percentage growth.',(sales[1]-sales[0])*100/sales[0],'Growth% = change ÷ initial × 100.',L,'%'),
-   ()=>make('Four branches sold '+sales.join(', ')+' units. What is the combined total?',total,'Add the branch values.',L,' units'),
-   ()=>make('If annual sales are '+total+' units and Q4 contributes '+sales[3]+', find sales excluding Q4.',total-sales[3],'Subtract Q4 from annual total.',L,' units'),
-   ()=>make('Quarterly sales are '+sales.join(', ')+'. Find the median of the four values.',(sales[1]+sales[2])/2,'For four ordered values, median is the mean of the middle two.',L,' units')
-  ];return data[k]();
- }
- case '16': {
-  const x=5+L+k, y=2* x+L;
-  const items=[
-   textQ('Is x greater than '+x+'? (I) x = '+(x+1)+'. (II) x is a positive integer.', ['Statement I alone','Statement II alone','Both together only','Each alone'],0,'Statement I directly gives x = '+(x+1),L),
-   textQ('What is the value of x? (I) x + '+x+' = '+(2*x)+'. (II) x is an integer.', ['Statement I alone','Statement II alone','Both together only','Neither is sufficient'],0,'Statement I gives x = '+x+'.',L),
-   textQ('Is n even? (I) n is divisible by 4. (II) n is an integer.', ['Statement I alone','Statement II alone','Both together only','Neither is sufficient'],0,'An integer divisible by 4 is even.',L),
-   textQ('Find x + y. (I) x = '+x+'. (II) y = '+y+'.', ['Statement I alone','Statement II alone','Both together only','Each alone'],2,'Both values are needed; together sum to '+(x+y)+'.',L),
-   textQ('Is x positive? (I) x² = '+(x*x)+'. (II) x > 0.', ['Statement I alone','Statement II alone','Both together only','Neither is sufficient'],1,'Statement I allows positive or negative roots; II directly establishes positivity.',L),
-   textQ('What is x? (I) 2x = '+(2*x)+'. (II) x + 1 = '+(x+1)+'.', ['Statement I alone','Statement II alone','Both together only','Each alone'],3,'Each statement independently gives x = '+x+'.',L),
-   textQ('Is a > b? (I) a = '+(x+2)+'. (II) b = '+x+'.', ['Statement I alone','Statement II alone','Both together only','Neither is sufficient'],2,'Both values are required to compare a and b.',L),
-   textQ('Find the value of p. (I) p/2 = '+(x/2)+'. (II) p is positive.', ['Statement I alone','Statement II alone','Both together only','Neither is sufficient'],0,'Statement I gives p = '+x+'.',L),
-   textQ('Is the product xy positive? (I) x and y are both positive. (II) x and y have the same sign.', ['Statement I alone','Statement II alone','Both together only','Each alone'],3,'Either statement establishes a positive product.',L),
-   textQ('Find the average of a and b. (I) a + b = '+(x+y)+'. (II) a − b = 0.', ['Statement I alone','Statement II alone','Both together only','Neither is sufficient'],0,'The average is (a+b)/2, so statement I alone is enough.',L)
-  ];return items[k];
- }
- }
-}
-const all=chapters.map(([id,name])=>({id,name,questions:Array.from({length:50},(_,i)=>build(id,i))}));
-let current=null,pos=0,score=0,answered=false,timerId=null,timeLeft=60,advanceTimeout=null;const sectionTimed=id=>['13','14','15','16'].includes(id);const stopClock=()=>{if(timerId){clearInterval(timerId);timerId=null}if(advanceTimeout){clearTimeout(advanceTimeout);advanceTimeout=null}};const fmtTime=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');const startClock=()=>{stopClock();timeLeft=sectionTimed(current.id)?600:60;$('timerLabel').textContent=sectionTimed(current.id)?'LR / DI section time remaining':'Time left for this question';$('timer').textContent=fmtTime(timeLeft);$('timer').style.color='';timerId=setInterval(()=>{timeLeft--;$('timer').textContent=fmtTime(Math.max(0,timeLeft));$('timer').style.color=timeLeft<=10?'#c43d4b':'';if(timeLeft<=0){stopClock();if(!answered){answered=true;$('options').querySelectorAll('button').forEach(b=>b.disabled=true);$('feedback').innerHTML='<div class="explain"><b>Time is up.</b><br>Moving to the next question automatically...</div>'}$('next').disabled=false;$('next').textContent=pos===49?'Finish chapter':'Next question';$('skip').disabled=true;advanceTimeout=setTimeout(()=>advance(),1200)}},1000)};
-$('chapters').innerHTML=all.map(c=>'<button class="card chapter" data-id="'+c.id+'"><span><b>Chapter '+c.id+'</b><br><span class="small muted">'+c.name+'</span></span><span class="pill">50 Q</span></button>').join('');
-$('chapters').querySelectorAll('button').forEach(b=>b.onclick=()=>start(b.dataset.id));
-function start(id){current=all.find(c=>c.id===id);pos=0;score=0;$('home').hidden=true;$('practice').hidden=false;draw()}
-function draw(){const q=current.questions[pos];answered=false;startClock();$('chapterName').textContent='Chapter '+current.id+' · '+current.name;$('level').textContent='Level '+q.level+' of 5';$('count').textContent='Question '+(pos+1)+' of 50';$('bar').style.width=(pos/50*100)+'%';$('question').textContent=(pos+1)+'. '+q.prompt;$('feedback').innerHTML='';$('next').disabled=true;$('next').textContent=pos===49?'Finish chapter':'Next question';$('skip').disabled=false;$('options').innerHTML=q.options.map((o,i)=>'<button class="opt" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+o+'</button>').join('');$('options').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.i))}
-function choose(i){if(answered)return;answered=true;stopClock();const q=current.questions[pos];$('options').querySelectorAll('button').forEach((b,j)=>{b.disabled=true;if(j===q.correct)b.classList.add('correct');if(j===i&&i!==q.correct)b.classList.add('wrong')});if(i===q.correct)score++;$('feedback').innerHTML='<div class="explain"><b>'+(i===q.correct?'Correct':'Not quite')+'</b><br>'+q.explain+'<br><span class="muted small">Correct answer: '+String.fromCharCode(65+q.correct)+'. '+q.options[q.correct]+'</span></div>';$('next').disabled=false;$('next').textContent=pos===49?'Finish chapter':'Next question';$('skip').disabled=true}
-function advance(){stopClock();if(pos===49){$('question').textContent='Chapter completed';$('options').innerHTML='';$('feedback').innerHTML='<div class="explain"><b>Your score: '+score+'/50 ('+(score*2)+'%)</b><br>Review incorrect answers and retry this chapter to improve.</div>';$('next').disabled=true;$('skip').disabled=true;$('next').textContent='Chapter completed';$('bar').style.width='100%';return}pos++;draw()}$('next').onclick=()=>advance();$('skip').onclick=()=>{if(!answered)advance()};
-$('back').onclick=()=>{stopClock();$('practice').hidden=true;$('home').hidden=false};
-$('restart').onclick=()=>{stopClock();start(current.id)};
+function calcResult(){try{const v=calcParse(calcDisplay.value);calcDisplay.value=String(Number(v.toPrecision(12)));calcStatus.textContent='Calculated';}catch(e){calcStatus.textContent=e.message||'Invalid expression.'}}
+document.querySelectorAll('[data-calc]').forEach(b=>b.addEventListener('click',()=>calcAppend(b.dataset.calc)));
+$('calcClear').onclick=()=>{calcDisplay.value='';calcStatus.textContent='Cleared';calcDisplay.focus()};
+$('calcBack').onclick=()=>{calcDisplay.value=calcDisplay.value.slice(0,-1);calcStatus.textContent='Ready';calcDisplay.focus()};
+$('calcEquals').onclick=calcResult;
+$('calcSqrt').onclick=()=>{try{const v=calcParse(calcDisplay.value);if(v<0)throw new Error('Square root of a negative number is not real.');calcDisplay.value=String(Number(Math.sqrt(v).toPrecision(12)));calcStatus.textContent='Square root calculated';}catch(e){calcStatus.textContent=e.message||'Invalid expression.'}};
+$('calcSquare').onclick=()=>{try{const v=calcParse(calcDisplay.value);calcDisplay.value=String(Number((v*v).toPrecision(12)));calcStatus.textContent='Squared';}catch(e){calcStatus.textContent=e.message||'Invalid expression.'}};
+$('calcReciprocal').onclick=()=>{try{const v=calcParse(calcDisplay.value);if(v===0)throw new Error('Zero has no reciprocal.');calcDisplay.value=String(Number((1/v).toPrecision(12)));calcStatus.textContent='Reciprocal calculated';}catch(e){calcStatus.textContent=e.message||'Invalid expression.'}};
+$('calcSign').onclick=()=>{try{const v=calcParse(calcDisplay.value);calcDisplay.value=String(Number((-v).toPrecision(12)));calcStatus.textContent='Sign changed';}catch(e){calcStatus.textContent=e.message||'Invalid expression.'}};
+calcDisplay.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calcResult()}else if(e.key==='Escape'){$('calcClear').click()}});
+
 </script></body></html>
