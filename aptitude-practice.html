@@ -64,7 +64,7 @@ button:disabled{opacity:.42}
 <div class="apt-calc-display"><input id="calcDisplay" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Calculator display" placeholder="0"><span id="calcStatus" aria-live="polite">Ready</span></div>
 <div class="apt-calc-memory"><button type="button">MC</button><button type="button">MR</button><button type="button">M+</button><button type="button">M−</button><button type="button">MS</button><button type="button">M▾</button></div>
 <div class="apt-calc-keys">
-<button type="button" data-calc="%">%</button><button type="button" id="calcClear">CE</button><button type="button" id="calcClear">C</button><button type="button" id="calcBack">⌫</button>
+<button type="button" data-calc="%">%</button><button type="button" id="calcClearCE">CE</button><button type="button" id="calcClear">C</button><button type="button" id="calcBack">⌫</button>
 <button type="button" id="calcReciprocal">¹⁄ₓ</button><button type="button" id="calcSquare">x²</button><button type="button" id="calcSqrt">²√x</button><button type="button" data-calc="/">÷</button>
 <button type="button" data-calc="7">7</button><button type="button" data-calc="8">8</button><button type="button" data-calc="9">9</button><button type="button" data-calc="*">×</button>
 <button type="button" data-calc="4">4</button><button type="button" data-calc="5">5</button><button type="button" data-calc="6">6</button><button type="button" data-calc="-">−</button>
@@ -380,5 +380,6 @@ $('calcSign').onclick=()=>{try{const v=calcParse(calcDisplay.value);calcDisplay.
 calcDisplay.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calcResult()}else if(e.key==='Escape')$('calcClear').click()});
 
 
+$('calcClearCE').onclick=()=>{calcDisplay.value='';calcStatus.textContent='Cleared'};
 $('calcMin').onclick=$('calcClose').onclick=()=>{$('aptCalculator').hidden=true;$('aptCalcLauncher').hidden=false};$('calcOpen').onclick=()=>{$('aptCalculator').hidden=false;$('aptCalcLauncher').hidden=true};
 </script></body></html>
