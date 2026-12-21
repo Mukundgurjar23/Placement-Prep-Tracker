@@ -5,25 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fc">
 <title>Placement Prep Tracker</title>
+<style>body{font:16px system-ui;padding:24px;color:#182238}</style>
 </head>
 <body>
-<p style="font:16px system-ui;padding:24px">Loading Placement Prep Tracker…</p>
+<p>Opening Placement Prep Tracker…</p>
 <script>
-(async function(){
-  try{
-    const response=await fetch('/Placement%20Prep%20Tracker.html',{cache:'no-store'});
-    if(!response.ok)throw new Error('Could not load tracker ('+response.status+').');
-    const html=await response.text();
-    if(!html.includes('function render()')||!html.includes('const SMP=null'))throw new Error('The tracker page is incomplete. Please retry.');
-    document.open();
-    document.write(html);
-    document.close();
-  }catch(error){
-    document.body.innerHTML='<main style="font:16px system-ui;padding:24px;max-width:720px;margin:auto"><h2>Placement Prep Tracker could not load</h2><p></p><button onclick="location.reload()">Retry</button></main>';
-    document.querySelector('main p').textContent=error&&error.message?error.message:'Please refresh and try again.';
-    console.error('Tracker loader error:',error);
-  }
-})();
+location.replace('/Placement%20Prep%20Tracker.html');
 </script>
+<noscript><a href="/Placement%20Prep%20Tracker.html">Open Placement Prep Tracker</a></noscript>
 </body>
 </html>
