@@ -299,10 +299,11 @@ let initialTheme='light';try{initialTheme=localStorage.getItem('pt_theme')==='da
 document.getElementById('themeToggle').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 
 function nav(){const n=document.getElementById('nav');n.innerHTML='';[{id:'dash',name:'Dashboard',ic:'📊'},{id:'results',name:'Results',ic:'📈'},{id:'aicoach',name:'AI Coach',ic:'🧠'},{id:'bank',name:'Practice bank',ic:'📚'},{id:'comm',name:'Community bank',ic:'🌐'},{id:'stu',name:'Candidate Profile',ic:'🎓'},{id:'gknews',name:'GK · Daily News',ic:'🗞️'},...S].forEach(s=>{const b=document.createElement('button');b.textContent=s.ic+' '+s.name;b.className=cur===s.id?'on':'';b.onclick=()=>{cur=s.id;render()};n.appendChild(b)})}
-function render(){nav();const m=document.getElementById('main');m.scrollTop=0;cur==='dash'?dash(m):cur==='results'?results(m):cur==='aicoach'?(window.PlacementAILocal?window.PlacementAILocal.mount(m):(m.innerHTML='<div class="card">Loading Placement AI Local…</div>')):cur==='bank'?bank(m):cur==='comm'?comm(m):cur==='stu'?stu(m):cur==='gknews'?dailyNews(m):list(m,sec(cur))}
+function render(){nav();const m=document.getElementById('main');m.scrollTop=0;m.innerHTML='';cur==='dash'?dash(m):cur==='results'?results(m):cur==='aicoach'?(window.PlacementAILocal?window.PlacementAILocal.mount(m):(m.innerHTML='<div class="card">AI Coach script is not ready yet. Refresh the page or check the connection, then try again.</div>')):cur==='bank'?bank(m):cur==='comm'?comm(m):cur==='stu'?stu(m):cur==='gknews'?dailyNews(m):list(m,sec(cur))}
 
 
 function results(m){
+ m.innerHTML='';
  const mean=a=>{const x=a.filter(v=>Number.isFinite(v));return x.length?Math.round(x.reduce((p,c)=>p+c,0)/x.length*10)/10:null};
  const scoreOf=(s,e)=>{
   const n=k=>num(e[k]);
