@@ -295,8 +295,77 @@ function applyTheme(theme){const next=theme==='dark'?'dark':'light';document.doc
 let initialTheme='light';try{initialTheme=localStorage.getItem('pt_theme')==='dark'?'dark':'light'}catch(e){}applyTheme(initialTheme);
 document.getElementById('themeToggle').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 
-function nav(){const n=document.getElementById('nav');n.innerHTML='';[{id:'dash',name:'Dashboard',ic:'📊'},{id:'bank',name:'Practice bank',ic:'📚'},{id:'comm',name:'Community bank',ic:'🌐'},{id:'stu',name:'Candidate Profile',ic:'🎓'},{id:'gknews',name:'GK · Daily News',ic:'🗞️'},...S].forEach(s=>{const b=document.createElement('button');b.textContent=s.ic+' '+s.name;b.className=cur===s.id?'on':'';b.onclick=()=>{cur=s.id;render()};n.appendChild(b)})}
-function render(){nav();const m=document.getElementById('main');m.scrollTop=0;cur==='dash'?dash(m):cur==='bank'?bank(m):cur==='comm'?comm(m):cur==='stu'?stu(m):cur==='gknews'?dailyNews(m):list(m,sec(cur))}
+function nav(){const n=document.getElementById('nav');n.innerHTML='';[{id:'dash',name:'Dashboard',ic:'📊'},{id:'results',name:'Results',ic:'📈'},{id:'bank',name:'Practice bank',ic:'📚'},{id:'comm',name:'Community bank',ic:'🌐'},{id:'stu',name:'Candidate Profile',ic:'🎓'},{id:'gknews',name:'GK · Daily News',ic:'🗞️'},...S].forEach(s=>{const b=document.createElement('button');b.textContent=s.ic+' '+s.name;b.className=cur===s.id?'on':'';b.onclick=()=>{cur=s.id;render()};n.appendChild(b)})}
+function render(){nav();const m=document.getElementById('main');m.scrollTop=0;cur==='dash'?dash(m):cur==='results'?results(m):cur==='bank'?bank(m):cur==='comm'?comm(m):cur==='stu'?stu(m):cur==='gknews'?dailyNews(m):list(m,sec(cur))}
+
+
+function results(m){
+ const mean=a=>{const x=a.filter(v=>Number.isFinite(v));return x.length?Math.round(x.reduce((p,c)=>p+c,0)/x.length*10)/10:null};
+ const scoreOf=(s,e)=>{
+  const n=k=>num(e[k]);
+  if(s.id==='apt')return acc(e)??n('accuracy');
+  if(s.id==='ver')return mean(['fluency','grammar','listen'].map(n));
+  if(s.id==='gd'){if(n('score')!=null)return n('score');const a=['clarity','comm','team','rel'].map(n).filter(v=>v!=null).map(v=>v*20);return mean(a)}
+  if(s.id==='ga')return n('quiz');
+  if(s.id==='int')return mean(['cf','clar'].map(n).filter(v=>v!=null).map(v=>v*20));
+  if(s.id==='erp'){if(n('score')!=null)return n('score');return n('und')==null?null:n('und')*20}
+  return null;
+ };
+ const dateOf=e=>{const v=e.date||e.edate||e.last||e.lp||e.ts||e.createdAt||e.timestamp;if(typeof v==='number')return new Date(v).toLocaleString();return v||'Date not recorded'};
+ const fieldsOf=(s,e)=>s.f.filter(f=>!['status','prio','target','lp','time'].includes(f[0])).map(f=>({label:f[1],value:val(e,f[0])})).filter(x=>x.value!==undefined&&x.value!==null&&String(x.value).trim()!=='').slice(0,7);
+ const overall=()=>{
+  const vals=S.map(s=>{const a=D[s.id].map(e=>scoreOf(s,e)).filter(v=>v!=null&&v>=0&&v<=100);return a.length?mean(a):null}).filter(v=>v!=null);
+  return vals.length?Math.round(mean(vals)):null;
+ };
+ const top=document.createElement('div');top.className='tools';
+ const heading=document.createElement('div');heading.style.flex='1';heading.innerHTML='<h2 style="margin:0">📈 All-section results</h2><p class="mu" style="margin:3px 0">Your saved practice history, scores and progress across the entire tracker.</p>';
+ const refresh=document.createElement('button');refresh.className='s';refresh.textContent='↻ Refresh results';refresh.onclick=()=>results(m);
+ const print=document.createElement('button');print.className='s';print.textContent='Print / Save PDF';print.onclick=()=>window.print();
+ top.append(heading,refresh,print);m.append(top);
+ const summary=document.createElement('div');summary.className='grid';summary.style.marginBottom='12px';
+ const count=S.reduce((n,s)=>n+D[s.id].length,0),scored=S.reduce((n,s)=>n+D[s.id].filter(e=>scoreOf(s,e)!=null).length,0),readiness=overall();
+ summary.innerHTML='<div class="card"><div class="mu">Overall practice indicator</div><div class="big">'+(readiness==null?'Not scored':readiness+'/100')+'</div><div class="mu">Average of available section scores. Practice estimate only.</div></div><div class="card"><div class="mu">Saved entries</div><div class="big">'+count+'</div><div class="mu">Across all six learning sections</div></div><div class="card"><div class="mu">Scored entries</div><div class="big">'+scored+'</div><div class="mu">Entries with a measurable score</div></div><div class="card"><div class="mu">Sections with activity</div><div class="big">'+S.filter(s=>D[s.id].length).length+' / '+S.length+'</div><div class="mu">Aptitude, Versant, GD, GK, Interview and ERP</div></div>';
+ m.appendChild(summary);
+ const bank=D.bankProgress||{},bankItems=Object.values(bank),answered=bankItems.reduce((n,x)=>n+(Array.isArray(x.answered)?x.answered.length:0),0),total=bankItems.reduce((n,x)=>n+(Number(x.total)||0),0);
+ const bp=document.createElement('div');bp.className='card';bp.style.marginBottom='12px';bp.innerHTML='<h3>📚 Practice bank results</h3><div class="big">'+answered+' / '+total+'</div><div class="bar"><i style="width:'+(total?Math.round(answered/total*100):0)+'%"></i></div><div class="mu">'+(total?Math.round(answered/total*100)+'% of tracked practice-bank questions answered.':'No practice-bank answers have been recorded yet.')+'</div>'+(bankItems.length?'<div style="margin-top:8px">'+bankItems.map(x=>'<div style="padding:6px 0;border-top:1px solid var(--bd)"><b>'+esc(x.label||'Practice section')+'</b><span class="mu"> · '+(Array.isArray(x.answered)?x.answered.length:0)+' / '+(Number(x.total)||0)+' answered</span></div>').join('')+'</div>':'');m.appendChild(bp);
+ const filter=document.createElement('div');filter.className='tools';const lab=document.createElement('label');lab.textContent='Show section';lab.style.margin='0';const sel=document.createElement('select');sel.style.maxWidth='260px';[['all','All sections'],...S.map(s=>[s.id,s.name])].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;sel.appendChild(o)});filter.append(lab,sel);m.appendChild(filter);
+ const host=document.createElement('div');m.appendChild(host);
+ function draw(){
+  host.innerHTML='';
+  const selected=sel.value==='all'?S:S.filter(s=>s.id===sel.value);
+  selected.forEach(s=>{
+   const entries=D[s.id]||[],scores=entries.map(e=>scoreOf(s,e)).filter(v=>v!=null&&v>=0&&v<=100),average=mean(scores);
+   const card=document.createElement('section');card.className='card';card.style.marginBottom='12px';
+   const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap';
+   const title=document.createElement('div');title.innerHTML='<h3 style="margin:0">'+s.ic+' '+esc(s.name)+'</h3><div class="mu">'+entries.length+' saved '+(entries.length===1?'entry':'entries')+' · '+scores.length+' scored</div>';
+   const score=document.createElement('div');score.style.textAlign='right';score.innerHTML='<div class="big">'+(average==null?'N/A':average+'/100')+'</div><div class="mu">Section average</div>';
+   head.append(title,score);card.append(head);
+   if(average!=null){const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');fill.style.width=Math.max(0,Math.min(100,average))+'%';bar.append(fill);card.append(bar)}
+   if(!entries.length){const empty=document.createElement('p');empty.className='mu';empty.textContent='No saved results in this section yet. Complete a practice or add an entry to see it here.';card.append(empty)}
+   else{
+    entries.map((e,i)=>({e,i})).sort((a,b)=>String(dateOf(b.e)).localeCompare(String(dateOf(a.e)))).forEach(({e,i})=>{
+     const item=document.createElement('div');item.style.cssText='border-top:1px solid var(--bd);padding:10px 0';
+     const name=e.topic||e.act||e.q||e.event||e.skill||e.sys||s.name+' practice';
+     const sc=scoreOf(s,e);
+     const titleRow=document.createElement('div');titleRow.style.cssText='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap';
+     const nm=document.createElement('b');nm.textContent=String(name);
+     const val=document.createElement('span');val.className='tag';val.textContent=sc==null?'Not scored':Math.round(sc*10)/10+'/100';
+     titleRow.append(nm,val);item.append(titleRow);
+     const meta=document.createElement('div');meta.className='mu';meta.textContent=dateOf(e)+' · '+(e.status||'Saved')+(e.prio?' · '+e.prio+' priority':'');item.append(meta);
+     const detail=fieldsOf(s,e).filter(x=>!['Topic','Practice activity','Skill','Practice date'].includes(x.label));
+     detail.forEach(x=>{const p=document.createElement('div');p.style.cssText='font-size:13px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere';p.innerHTML='<span class="mu">'+esc(x.label)+': </span>'+esc(String(x.value).slice(0,900));item.append(p)});
+     const actions=document.createElement('div');actions.className='tools';actions.style.margin='7px 0 0';
+     const open=document.createElement('button');open.className='s';open.textContent='Open entry';open.onclick=()=>edit(s,i);
+     actions.append(open);item.append(actions);card.append(item);
+    });
+   }
+   host.append(card);
+  });
+ }
+ sel.onchange=draw;draw();
+ const mediaBox=document.createElement('section');mediaBox.className='card';mediaBox.style.marginBottom='12px';mediaBox.innerHTML='<h3>🎙️ Versant uploaded media evaluations</h3><div class="mu" id="pt-results-media">Loading saved media results…</div>';m.append(mediaBox);
+ (async()=>{const out=mediaBox.querySelector('#pt-results-media');try{const req=indexedDB.open('pt_versant_media_v1',1);const db=await new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('attempts'))req.result.createObjectStore('attempts',{keyPath:'id'})}});const tx=db.transaction('attempts','readonly'),get=tx.objectStore('attempts').getAll();const items=await new Promise((ok,no)=>{get.onsuccess=()=>ok(get.result||[]);get.onerror=()=>no(get.error)});items.sort((a,b)=>b.createdAt-a.createdAt);out.innerHTML='';if(!items.length){out.textContent='No uploaded-media assessments saved on this browser yet.';return}items.forEach(item=>{const row=document.createElement('div');row.style.cssText='padding:9px 0;border-top:1px solid var(--bd)';const h=document.createElement('b');h.textContent=item.fileName||'Speaking recording';const meta=document.createElement('div');meta.className='mu';meta.textContent=new Date(item.createdAt).toLocaleString()+' · '+(item.assessmentType||'Speaking')+' · '+(item.evaluation?.overall_score??'Not scored')+'/100'+(item.evaluationMode==='transcript-only'?' · Transcript-only evaluation':'');const detail=document.createElement('p');detail.style.cssText='white-space:pre-wrap;font-size:13px';detail.textContent=item.evaluation?.next_goal||item.evaluation?.overall_feedback||'';row.append(h,meta,detail);out.append(row)});db.close()}catch(e){out.textContent='Media assessment history is unavailable in this browser. Existing tracker section results are still shown above.'}})();
+}
 
 function dailyNews(m){
  const items=[
