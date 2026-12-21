@@ -17,7 +17,34 @@ const area=(placeholder,rows=5)=>{const a=el('textarea',{placeholder,rows});a.st
 const note=t=>el('p',{class:'mu',text:t});
 const status=(root,t,bad=false)=>{root.textContent=t;root.style.color=bad?'var(--wn)':'var(--mu)'};
 function history(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return []}}
-function saveRecord(record){const h=history();h.unshift({...record,id:Date.now()+'-'+Math.random().toString(36).slice(2,7),date:new Date().toISOString()});localStorage.setItem(HISTORY_KEY,JSON.stringify(h.slice(0,300)))}
+function saveRecord(record){
+ const saved={...record,id:Date.now()+'-'+Math.random().toString(36).slice(2,7),date:new Date().toISOString()};
+ const h=history();h.unshift(saved);localStorage.setItem(HISTORY_KEY,JSON.stringify(h.slice(0,300)));
+ // Mirror Reading Aloud / speaking assessments into the tracker's existing Versant records.
+ // Preserve all existing candidate data and append one new scored practice entry.
+ if(record.module==='Speaking'&&Number.isFinite(Number(record.score))){
+  try{
+   const tracker=JSON.parse(localStorage.getItem('pt1')||'{}');
+   if(tracker&&typeof tracker==='object'&&!Array.isArray(tracker)){
+    if(!Array.isArray(tracker.ver))tracker.ver=[];
+    tracker.ver.push({
+     skill:'Speaking',
+     act:'Reading Aloud (AI Coach)',
+     fluency:Number(record.score),
+     date:saved.date.slice(0,10),
+     time:Math.max(1,Math.round((Number(record.duration)||0)/60)),
+     mist:String(record.transcript||'').slice(0,5000),
+     goal:'Review the AI Coach feedback and practise the identified improvements.',
+     source:'placement-ai-local',
+     aiScore:Number(record.score),
+     wordsPerMinute:Number(record.wordsPerMinute)||0,
+     targetMatch:record.targetMatch==null?'':Number(record.targetMatch)
+    });
+    localStorage.setItem('pt1',JSON.stringify(tracker));
+   }
+  }catch(e){console.warn('Could not sync speaking score to Versant results:',e)}
+ }
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function resultBox(root,title,html){let box=$('.ptai-result',root);if(!box){box=el('div',{class:'card ptai-result'});root.append(box)}box.innerHTML='';box.append(el('h3',{text:title}));const body=el('div');body.innerHTML=html;box.append(body);box.scrollIntoView({behavior:'smooth',block:'nearest'});return box}
 async function loadLibrary(msg){
