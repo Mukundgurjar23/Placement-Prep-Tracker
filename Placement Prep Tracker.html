@@ -295,8 +295,8 @@ function applyTheme(theme){const next=theme==='dark'?'dark':'light';document.doc
 let initialTheme='light';try{initialTheme=localStorage.getItem('pt_theme')==='dark'?'dark':'light'}catch(e){}applyTheme(initialTheme);
 document.getElementById('themeToggle').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 
-function nav(){const n=document.getElementById('nav');n.innerHTML='';[{id:'dash',name:'Dashboard',ic:'📊'},{id:'results',name:'Results',ic:'📈'},{id:'bank',name:'Practice bank',ic:'📚'},{id:'comm',name:'Community bank',ic:'🌐'},{id:'stu',name:'Candidate Profile',ic:'🎓'},{id:'gknews',name:'GK · Daily News',ic:'🗞️'},...S].forEach(s=>{const b=document.createElement('button');b.textContent=s.ic+' '+s.name;b.className=cur===s.id?'on':'';b.onclick=()=>{cur=s.id;render()};n.appendChild(b)})}
-function render(){nav();const m=document.getElementById('main');m.scrollTop=0;cur==='dash'?dash(m):cur==='results'?results(m):cur==='bank'?bank(m):cur==='comm'?comm(m):cur==='stu'?stu(m):cur==='gknews'?dailyNews(m):list(m,sec(cur))}
+function nav(){const n=document.getElementById('nav');n.innerHTML='';[{id:'dash',name:'Dashboard',ic:'📊'},{id:'results',name:'Results',ic:'📈'},{id:'aicoach',name:'AI Coach',ic:'🧠'},{id:'bank',name:'Practice bank',ic:'📚'},{id:'comm',name:'Community bank',ic:'🌐'},{id:'stu',name:'Candidate Profile',ic:'🎓'},{id:'gknews',name:'GK · Daily News',ic:'🗞️'},...S].forEach(s=>{const b=document.createElement('button');b.textContent=s.ic+' '+s.name;b.className=cur===s.id?'on':'';b.onclick=()=>{cur=s.id;render()};n.appendChild(b)})}
+function render(){nav();const m=document.getElementById('main');m.scrollTop=0;cur==='dash'?dash(m):cur==='results'?results(m):cur==='aicoach'?(window.PlacementAILocal?window.PlacementAILocal.mount(m):(m.innerHTML='<div class="card">Loading Placement AI Local…</div>')):cur==='bank'?bank(m):cur==='comm'?comm(m):cur==='stu'?stu(m):cur==='gknews'?dailyNews(m):list(m,sec(cur))}
 
 
 function results(m){
@@ -1161,5 +1161,6 @@ draw();return stop}
 render();
 </script>
 <script src="/versant-media-assessment.js" defer></script>
+<script src="/placement-ai-local.js" defer></script>
 </body>
 </html>
