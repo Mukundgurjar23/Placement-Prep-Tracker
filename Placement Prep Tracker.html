@@ -265,7 +265,22 @@ const S=[
 {id:'gd',name:'Group discussion',ic:'🗣️',m:'clarity',f:[['topic','Discussion topic','t'],['cat','Category','s',['Social','Business','Economy','Abstract','Current affairs','Technology','Education','Environment']],['date','Practice date','d'],['clarity','Clarity of ideas (1-5)','s',R],['comm','Communication & confidence (1-5)','s',R],['team','Listening & teamwork (1-5)','s',R],['rel','Relevance of points (1-5)','s',R],['open','Opening & conclusion','t'],['fb','Feedback & improvement areas','a']]},
 {id:'ga',name:'General awareness',ic:'📰',m:'quiz',f:[['topic','Topic','s',['Current affairs','Business','Economy','Industry']],['event','News or event','t'],['edate','Date of event','d'],['pts','Key points','a'],['link','Source link','t'],['quiz','Quiz score (%)','n'],['rev','Revision status','s',['Not revised','Revised once','Well revised']],['next','Next revision date','d']]},
 {id:'int',name:'Personal interview',ic:'💼',m:'conf',f:[['q','Question','t'],['cat','Category','s',['HR','Personal','Technical','Company-specific','Stress / situational','Case-based']],['ans','Your answer','a'],['cf','Confidence (1-5)','s',R],['clar','Clarity & relevance (1-5)','s',R],['ex','Examples used','t'],['imp','Improvement needed','t'],['last','Last practiced','d']],ai:1},
-{id:'erp',name:'ERP',ic:'🏭',m:'score',f:[['sys','ERP system','t'],['mod','Module (e.g. SAP FI / MM / SD / PS)','t'],['topic','Topic or concept','t'],['def','Reference notes / key points','a'],['proc','Business process','t'],['ex','Practical example / transaction code','t'],['iq','ERP question to attempt','a'],['mode','Attempt mode','s',['Text','Audio','Video']],['ans','Your answer (text mode)','a'],['und','Understanding (1-5)','s',R],['score','Practice / quiz score (%)','n'],['rev','Revision date','d']]}];
+{id:'erp',name:'ERP',ic:'🏭',m:'score',f:[['sys','ERP system','t'],['mod','Module (e.g. SAP FI / MM / SD / PS)','t'],['topic','Topic or concept','t'],['def','Reference notes / key points','a'],['proc','Business process','t'],['ex','Practical example / transaction code','t'],['iq','ERP question to attempt','a'],['mode','Attempt mode','s',['Text','Audio','Video']],['ans','Your answer (text mode)','a'],['und','Understanding (1-5)','s',R],['score','Practice / quiz score (%)','n'],['rev','Revision date','d'],
+{id:'sapsd',name:'SAP SD',ic:'🚚',m:'score',f:[
+['lesson','Lesson / topic','s',['Enterprise Structure in SAP S/4HANA','SAP SD Master Data','Sales Processes and Order-to-Cash','Sales Document Configuration','Pricing and Condition Technique','Shipping and Delivery','Billing and FI Integration','Special Sales Processes','Advanced SAP SD','S/4HANA and Module Integration','End-to-End SAP SD Implementation Project']],
+['concept','Concept studied','t'],
+['meaning','Simple meaning / explanation','a'],
+['importance','Why the topic matters','a'],
+['process','Business process / document flow','a'],
+['tcode','Relevant T-codes / Fiori apps','t'],
+['practice','Practical exercise / scenario','a'],
+['question','Question to attempt','a'],
+['answer','Your answer / revision notes','a'],
+['understanding','Understanding (1-5)','s',R],
+['score','Quiz / practice score (%)','n'],
+['status','Revision status','s',['Not started','In progress','Needs revision','Revised','Practically verified']],
+['revision','Next revision date','d']
+]}]}];
 const CM=[['status','Status','s',ST],['prio','Priority','s',PR],['co','Target company','t'],['target','Target date','d'],['lp','Last practiced','d'],['conf','Confidence (1-5)','s',R],['notes','Notes','a']];
 const localDate=(date=new Date())=>{const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return `${y}-${m}-${d}`};
 const addDays=(date,days)=>{const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()+days);return d};
